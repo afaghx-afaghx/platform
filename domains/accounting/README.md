@@ -11,6 +11,8 @@
 - [ADR-ACC-002 — مدل شخصیت حقوقی، شرکت و شعبه](docs/adr/ADR-ACC-002-legal-entity-branch-organization.md): Proposed; separates Organization, Legal Entity, Accounting Book and Branch.
 - [ADR-ACC-003 — معماری دفترکل چندمبنایی و چندکشوری](docs/adr/ADR-ACC-003-multibasis-ledger-architecture.md): Proposed; defines independent company ledgers, operational vs group reporting bases, multi-currency, multilingual reporting and posting invariants.
 
+- [ACC-STD-MODEL-001 — مدل استانداردهای حسابداری و موتور انطباق چندکشوری](docs/standards/ACCOUNTING-STANDARDS-COMPLIANCE-MODEL.md): Proposed; separates accounting frameworks, jurisdictional adoption, tax regimes, regulatory obligations and filing protocols, with versioned rule packs and evidence controls.
+
 All ADRs remain non-executable proposals until the required business, security and architecture approvals are recorded. No schema, migration, runtime or production integration is authorized by these documents alone.
 
 ## Published specification
