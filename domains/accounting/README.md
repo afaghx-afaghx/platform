@@ -5,6 +5,14 @@
 **Branch:** `feat/accounting-domain-foundation`
 
 
+## Architecture decisions
+
+- [ADR-ACC-001 — معماری کلان دامنه حسابداری](docs/adr/ADR-ACC-001-accounting-domain-architecture.md): Proposed; defines bounded-context ownership and platform boundaries.
+- [ADR-ACC-002 — مدل شخصیت حقوقی، شرکت و شعبه](docs/adr/ADR-ACC-002-legal-entity-branch-organization.md): Proposed; separates Organization, Legal Entity, Accounting Book and Branch.
+- [ADR-ACC-003 — معماری دفترکل چندمبنایی و چندکشوری](docs/adr/ADR-ACC-003-multibasis-ledger-architecture.md): Proposed; defines independent company ledgers, operational vs group reporting bases, multi-currency, multilingual reporting and posting invariants.
+
+All ADRs remain non-executable proposals until the required business, security and architecture approvals are recorded. No schema, migration, runtime or production integration is authorized by these documents alone.
+
 ## Published specification
 
 - [Accounting System RFP — Version 1.0](docs/RFP.md): final procurement document for receiving technical and commercial proposals. Internal document quality review: 9.9/10.
