@@ -15,6 +15,8 @@
 
 - [ACC-GROUP-MODEL-001 — مدل ساختار شرکت مادر، شرکت‌های تابعه و محدوده تلفیق](docs/group/CORPORATE-GROUP-STRUCTURE-MODEL.md): Proposed; models the legal ownership graph, control assessment, time-bounded relationships, group reporting scope and intercompany reconciliation without inventing actual entity data.
 
+- [ACC-COA-MODEL-001 — معماری کدینگ حساب چنداستانداردی](docs/coa/CHART-OF-ACCOUNTS-MULTI-STANDARD-MODEL.md): Proposed; defines stable account identity, versioned charts, independent dimensions, multi-standard mappings and historical reproducibility.
+
 All ADRs remain non-executable proposals until the required business, security and architecture approvals are recorded. No schema, migration, runtime or production integration is authorized by these documents alone.
 
 ## Published specification
