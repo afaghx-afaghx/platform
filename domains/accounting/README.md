@@ -17,7 +17,7 @@
 
 - [ACC-COA-MODEL-001 — معماری کدینگ حساب چنداستانداردی](docs/coa/CHART-OF-ACCOUNTS-MULTI-STANDARD-MODEL.md): Proposed; defines stable account identity, versioned charts, independent dimensions, multi-standard mappings and historical reproducibility.
 
-- [ACC-MULTI-MODEL-001 — مدل چندارزی، چندتقویمی و چندزبانه](docs/multicurrency/MULTI-CURRENCY-MULTILINGUAL-MODEL.md): Proposed; defines currency identities, FX rate provenance, functional/presentation currency, precision, locale, calendars and reproducible multilingual reports.
+- [ACC-MULTI-MODEL-001 — مدل چندارزی، چندتقویمی و چندزبانه](docs/multicurrency/MULTI-CURRENCY-MULTILINGUAL-MODEL.md): Proposed; defines currency identities, FX rate provenance, functional/presentation currency, precision, locale, calendars and reproducible multilingual reports.\n- [ACC-ERD-001 — مدل مفهومی جامع داده و ERD حسابداری](docs/erd/ACC-ERD-001-comprehensive-accounting-logical-erd.md): Proposed / Conceptual / Non-executable; integrates legal entities, books, standards, COA, periods, immutable ledger, currencies, subledgers, intercompany, consolidation, tax filing and multilingual reporting.
 
 All ADRs remain non-executable proposals until the required business, security and architecture approvals are recorded. No schema, migration, runtime or production integration is authorized by these documents alone.
 
