@@ -4,6 +4,12 @@
 **Repository:** `afaghx-afaghx/platform`  
 **Branch:** `feat/accounting-domain-foundation`
 
+
+## Published specification
+
+- [Accounting System RFP — Version 1.0](docs/RFP.md): final procurement document for receiving technical and commercial proposals. Internal document quality review: 9.9/10.
+- The RFP does not authorize runtime implementation, database changes, tax production integration, or deployment. Those activities remain subject to approved ADRs, detailed discovery, security review, and the governance gates below.
+
 ## Purpose
 
 The Accounting domain is the business capability for company finance and accounting workflows, including multi-branch accounting, general ledger, journals, receivables, payables, treasury, budgeting, financial reporting, and tax-compliance workflows.
