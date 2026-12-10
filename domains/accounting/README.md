@@ -13,6 +13,8 @@
 
 - [ACC-STD-MODEL-001 — مدل استانداردهای حسابداری و موتور انطباق چندکشوری](docs/standards/ACCOUNTING-STANDARDS-COMPLIANCE-MODEL.md): Proposed; separates accounting frameworks, jurisdictional adoption, tax regimes, regulatory obligations and filing protocols, with versioned rule packs and evidence controls.
 
+- [ACC-GROUP-MODEL-001 — مدل ساختار شرکت مادر، شرکت‌های تابعه و محدوده تلفیق](docs/group/CORPORATE-GROUP-STRUCTURE-MODEL.md): Proposed; models the legal ownership graph, control assessment, time-bounded relationships, group reporting scope and intercompany reconciliation without inventing actual entity data.
+
 All ADRs remain non-executable proposals until the required business, security and architecture approvals are recorded. No schema, migration, runtime or production integration is authorized by these documents alone.
 
 ## Published specification
