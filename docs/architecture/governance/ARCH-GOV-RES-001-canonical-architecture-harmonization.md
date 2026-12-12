@@ -2,7 +2,7 @@
 
 - **شناسه:** ARCH-GOV-RES-001
 - **عنوان:** Canonical Architecture Harmonization
-- **وضعیت:** PROPOSED — در انتظار بازبینی و تصویب چهارگانه
+- **وضعیت:** SUPERSEDED — پیشنهاد تاریخی؛ مرجع جاری تصمیم‌گیری PR #301 و سند ARCH-CANON-LOCK-001 است
 - **نسخه:** 0.1
 - **دامنه:** کل مخزن `afaghx-afaghx/platform`
 - **شاخه تهیه:** `feat/accounting-adr-003-multibasis-ledger`
@@ -10,8 +10,16 @@
 - **مرجع بازبینی:** Architecture / Core، Engineering / GitHub، AI Engineering، Governance / Evidence / Operations
 - **وابستگی:** `docs/architecture/adr/ADR-001-canonical-architecture-baseline.md`، `AGENTS.md`، `docs/architecture/AFX-MASTER-ARCH-001-v2.0.md`
 
----
 
+> **تعیین تکلیف در 2026-12-12 — SUPERSEDED / HISTORICAL ONLY**
+>
+> این پیشنهاد در زمان تهیه، بر مبنای شواهد موجود در شاخه حسابداری نوشته شد. پس از آن، تصمیم صریح مالک پروژه درباره مدل یازده‌بخشی در PR [#301](https://github.com/afaghx-afaghx/platform/pull/301) و سند `docs/architecture/ARCH-CANON-LOCK-001.md` ثبت شد. بنابراین پیشنهاد قبلی این سند برای حفظ پنج لایه runtime و طبقه‌بندی یازده عنوان به‌عنوان Views دیگر مبنای اقدام نیست و نباید به‌عنوان تصمیم جاری استفاده شود.
+>
+> **مرجع جاری:** Master Architecture v2.0 و PR #301 با وضعیت باز/Draft. این ثبت، تصویب رسمی چهارگانه را جعل یا جایگزین نمی‌کند؛ تا زمان ثبت Review/Approvalهای معتبر، وضعیت تصویب حاکمیتی همچنان PENDING است.
+>
+> **اثر:** این سند صرفاً برای حفظ تاریخچه و قابلیت ممیزی نگهداری می‌شود. هیچ تغییری در Canon، Main یا مجوز اجرای Accounting/PostgreSQL ایجاد نمی‌کند. PR #301 باید مرجع اصلی ادامه بررسی Canon باشد.
+
+---
 ## 1. خلاصه تصمیم پیشنهادی
 
 سه سند مرجع فعلی، سه توصیف متفاوت از ساختار معماری ارائه می‌کنند:
@@ -285,8 +293,8 @@ Approved APIs / Events / Governed Data Products
 - [ ] هیچ dependency direction یا ownership rule متناقض باقی نماند.
 - [ ] سندهای دامنه‌ای وابسته، ارجاعات خود را اصلاح کنند.
 
-**وضعیت فعلی:** PROPOSED / PENDING APPROVAL  
-**Canonical status:** UNCHANGED — این سند هنوز Canon را تغییر نداده است.  
+**وضعیت فعلی این پیشنهاد:** SUPERSEDED / HISTORICAL ONLY  
+**Canonical status:** تعیین مرجع جاری به Master Architecture v2.0 و PR #301 ارجاع شده است؛ تصویب رسمی چهارگانه هنوز اثبات نشده است.  
 **PG-03:** BLOCKED  
 **Implementation authorization:** NOT GRANTED  
 **Score:** NOT SCORED — تصویب و شواهد اجرایی هنوز وجود ندارد.  
@@ -294,9 +302,9 @@ Approved APIs / Events / Governed Data Products
 
 ---
 
-## 11. درخواست تصمیم رسمی
+## 11. درخواست تصمیم رسمی — تاریخی و جایگزین‌شده
 
-از Architecture Governance درخواست می‌شود گزینه D را بررسی کند و درباره این موارد تصمیم رسمی ثبت کند:
+متن درخواست زیر بخشی از نسخه تاریخی این پیشنهاد است و دیگر درخواست جاری محسوب نمی‌شود. مرجع جاری بررسی و تصمیم‌گیری، PR #301 و ARCH-CANON-LOCK-001 است. درخواست تاریخی از Architecture Governance در زمان تهیه سند چنین بود:
 
 1. آیا Master Architecture مرجع قانون اساسی معماری است؟
 2. آیا پنج لایه ADR-001 به‌عنوان Primary Runtime / Product Layers حفظ می‌شوند؟
