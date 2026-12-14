@@ -2,16 +2,19 @@
 
 **Status:** SUPERSEDED / HISTORICAL BASELINE  
 **Version:** 1.0.0  
-**Authority:** AFAGHX Architecture Governance  
-**Effective:** 2026-09-05
+**Original authority:** AFAGHX Architecture Governance  
+**Original effective date:** 2026-09-05  
+**Current authority:** [AFX-MASTER-ARCH-001 v2.0](AFX-MASTER-ARCH-001-v2.0.md)
 
-## 1. Purpose
+## 1. Historical purpose
 
-This document records the original v1 architectural baseline of the AFAGHX Ecosystem Platform. It is retained for historical traceability; current architectural decisions are governed by `AFX-MASTER-ARCH-001 v2.0`. It is the reference for all future implementation, review, CI governance, security controls, and deployment decisions.
+This document records the original v1 architectural baseline of the AFAGHX Ecosystem Platform for audit and historical traceability only.
 
-The architecture is intentionally stable. Structural changes require an Architecture Decision Record (ADR) and review; teams must not introduce parallel foundations for identity, authorization, tenant context, or trust.
+It is not the current architecture authority and must not be used as the reference for current implementation, review, CI governance, security controls or deployment decisions. Current decisions are governed by AFX-MASTER-ARCH-001 v2.0 and ARCH-CANON-LOCK-001.
 
-## 2. Canonical layers
+The historical model below is retained to explain the evolution of the architecture. Its terminology and groupings do not define the current constitutional layer taxonomy.
+
+## 2. Historical architecture grouping
 
 ```text
 AFX-EXPERIENCE
@@ -24,6 +27,8 @@ OWNED PERSISTENCE / INFRASTRUCTURE
 ```
 
 Cross-cutting intelligence consumes approved contracts, events, and governed data products; it does not bypass domain or security boundaries.
+
+## 3. Historical capability descriptions
 
 ### AFX-CORE
 Identity, User lifecycle, Credentials, Authentication, Sessions, Authorization, Tenant Context, Organization, Membership, RBAC, Policy, Audit, Consent, Trust, Configuration, Feature Flags, Registry.
@@ -40,84 +45,24 @@ Data Platform, Data Governance, Analytics, BI, AI, Recommendation, Forecasting, 
 ### AFX-EXPERIENCE
 Web, Mobile, Admin, Customer, Business, Supplier, Factory, Service Provider, Partner, Marketer, Procurement, Logistics, Finance, Advertising, Product Intelligence, Analytics, AI, Developer, Trust.
 
-## 3. AFX-CORE boundary
+## 4. Historical security and ownership principles
 
-User is not a second foundation beside Identity. User lifecycle belongs to Identity:
+The following principles remain valid where consistent with the current Constitution:
 
-```text
-Identity/
-  User/
-  Credential/
-  IdentityProvider/
-  Recovery/
-  Session/
-  IdentityLifecycle/
+- User lifecycle belongs to the canonical Identity authority.
+- Authorization is deny-by-default and evaluates identity, tenant context, membership, permission, policy and resource state.
+- Every bounded context owns its persistence; cross-context direct database access is prohibited.
+- Experience applications never connect directly to Core or domain databases.
+- Cross-context data access uses explicit application interfaces, versioned contracts, events or governed data products.
+- Credentials and tokens must not be stored or logged in plaintext.
+- Security-sensitive operations require auditability and explicit trust boundaries.
 
-Authentication/
-  Password/
-  WebAuthn/
-  MFA/
-  Session/
-  RefreshToken/
-  Recovery/
-  Risk/
-  StepUp/
+## 5. Supersession notice
 
-Authorization/
-  AccessDecision/
-  ResourceAuthorization/
-  Context/
+This v1.0 baseline is retained for audit/history only. Current implementation, review, CI governance and security controls must conform to:
 
-RBAC/
-  Role/
-  Permission/
-  RolePermission/
+- [AFX-MASTER-ARCH-001 v2.0](AFX-MASTER-ARCH-001-v2.0.md)
+- [ARCH-CANON-LOCK-001](ARCH-CANON-LOCK-001.md)
+- [Current dependency rules](dependency-rules.md)
 
-Policy/
-  PolicyEngine/
-  Conditions/
-  Rules/
-```
-
-The authorization decision model is deny-by-default and evaluates, at minimum:
-
-`Identity + TenantContext + Membership + RBAC/Permission + Policy + ResourceState`.
-
-## 4. HTTP/API security boundary
-
-All protected external traffic follows:
-
-`Client → Gateway → Authentication → Tenant Context → Authorization → Application → Domain → Persistence`
-
-The Gateway is responsible for boundary controls such as authentication enforcement, authorization context propagation, rate limiting, CORS, security headers, request policy, and correlation identifiers. Domain code must never trust caller-supplied tenant or role claims without validation by CORE.
-
-## 5. Data ownership
-
-Every bounded context owns its persistence model. Shared database access is prohibited as an architectural shortcut. Cross-context data access uses explicit application interfaces, versioned contracts, events, or governed data products.
-
-`Domain → Repository/Persistence Boundary → Owned Data`
-
-Experience applications never connect directly to Core or domain databases.
-
-## 6. Security foundation
-
-Credentials are never stored in plaintext. Access and refresh tokens are opaque, short-lived/rotated, and persisted only as digests. Refresh-token reuse is treated as a family compromise and revokes the family. Session revocation must invalidate the associated refresh family.
-
-Future cryptographic material, signing keys, WebAuthn secrets/configuration, and rotation policies are owned by an explicit KMS/secret boundary under infrastructure.
-
-## 7. Shared kernel rule
-
-`packages/shared-kernel` is restricted to stable, domain-neutral primitives. It must not become a hidden business-domain dependency or a dumping ground for application logic.
-
-## 8. Change control
-
-The following are architecture-controlled changes: security authority, dependency direction, tenant isolation model, persistence ownership, public contracts, authentication mechanisms, authorization semantics, cryptographic key management, and deployment trust boundaries. Such changes require an ADR before implementation.
-
-## 9. Baseline acceptance
-
-This specification becomes the architectural baseline for AFAGHX. Implementation may evolve inside these boundaries, but the spine itself is not to be re-invented per feature.
-
-
-## Supersession notice
-
-This v1.0 baseline is retained for audit/history. Current implementation must conform to `docs/architecture/AFX-MASTER-ARCH-001-v2.0.md` and the current Architecture Lock.
+No historical statement in this file overrides the current Constitution.
