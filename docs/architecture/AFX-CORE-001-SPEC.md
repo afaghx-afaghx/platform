@@ -3,7 +3,7 @@
 **Status:** LOCKED ARCHITECTURAL SPECIFICATION
 **Version:** 1.0.0
 **Authority:** AFAGHX Architecture Governance
-**Parent:** `docs/architecture/AFX-MASTER-ARCH-001.md`
+**Parent:** `docs/architecture/AFX-MASTER-ARCH-001-v2.0.md`
 
 ## 1. Purpose
 
@@ -194,6 +194,6 @@ The following are frozen until an ADR is approved:
 7. Core-to-domain dependency direction.
 8. Public API/event contract governance.
 9. KMS/secrets trust boundary.
-10. Seven-layer master architecture.
+10. Eleven-layer constitutional architecture taxonomy (responsibility groupings, not a linear runtime chain).
 
 This document is the implementation contract for AFX-CORE-001. It does not declare production readiness by itself; production readiness requires executable evidence under the security closure gate.
