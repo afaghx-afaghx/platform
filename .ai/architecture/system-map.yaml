@@ -1,6 +1,7 @@
 version: 2
 name: AFAGHX-SYSTEM-MAP
 status: governed
+master_architecture: docs/architecture/AFX-MASTER-ARCH-001-v2.0.md
 source_of_truth:
   constitution: docs/architecture/AFX-MASTER-ARCH-001-v2.0.md
   architecture_lock: docs/architecture/ARCH-CANON-LOCK-001.md
