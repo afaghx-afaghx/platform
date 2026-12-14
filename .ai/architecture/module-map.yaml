@@ -1,74 +1,105 @@
-version: 1
+version: 2
 status: governed
-note: This registry enumerates the initial 18-module ecosystem program from the approved architecture domains; exact decomposition may evolve only through ADR.
-layers:
+architecture_authority: docs/architecture/AFX-MASTER-ARCH-001-v2.0.md
+architecture_lock: docs/architecture/ARCH-CANON-LOCK-001.md
+note: The eleven constitutional layers are responsibility groupings. Module capability_group values below are implementation taxonomy and do not create additional constitutional layers.
+constitutional_layers:
+  - AFX-CORE
+  - STAKEHOLDERS
+  - BUSINESS-DOMAINS
+  - DATA-AND-INTELLIGENCE
+  - AFX-EXPERIENCE
+  - INFRASTRUCTURE
+  - ENGINEERING-AND-GOVERNANCE
+  - INTEGRATION-AND-ECOSYSTEM
+  - CROSS-CUTTING-CONCERNS
+  - DATA-GOVERNANCE-AND-MASTER-DATA
+  - LIFECYCLE-AND-EVOLUTION
+capability_groups:
   - AFX-CORE
   - AFX-PLATFORM
   - DOMAIN
   - INTELLIGENCE
   - AFX-EXPERIENCE
-  - INFRASTRUCTURE
-  - ENGINEERING-AND-GOVERNANCE
 modules:
   - id: MOD-01
     name: Identity
-    layer: AFX-CORE
+    capability_group: AFX-CORE
+    constitutional_layer: AFX-CORE
   - id: MOD-02
     name: Authentication
-    layer: AFX-CORE
+    capability_group: AFX-CORE
+    constitutional_layer: AFX-CORE
   - id: MOD-03
     name: Authorization
-    layer: AFX-CORE
+    capability_group: AFX-CORE
+    constitutional_layer: AFX-CORE
   - id: MOD-04
     name: Organization-and-Membership
-    layer: AFX-CORE
+    capability_group: AFX-CORE
+    constitutional_layer: AFX-CORE
   - id: MOD-05
     name: Tenant-and-Policy
-    layer: AFX-CORE
+    capability_group: AFX-CORE
+    constitutional_layer: AFX-CORE
   - id: MOD-06
     name: Audit-and-Trust
-    layer: AFX-CORE
+    capability_group: AFX-CORE
+    constitutional_layer: AFX-CORE
   - id: MOD-07
     name: API-and-Gateway
-    layer: AFX-PLATFORM
+    capability_group: AFX-PLATFORM
+    constitutional_layer: INTEGRATION-AND-ECOSYSTEM
   - id: MOD-08
     name: Events-and-Workflow
-    layer: AFX-PLATFORM
+    capability_group: AFX-PLATFORM
+    constitutional_layer: INTEGRATION-AND-ECOSYSTEM
   - id: MOD-09
     name: Search-and-Storage
-    layer: AFX-PLATFORM
+    capability_group: AFX-PLATFORM
+    constitutional_layer: INFRASTRUCTURE
   - id: MOD-10
     name: Notifications-and-Integration
-    layer: AFX-PLATFORM
+    capability_group: AFX-PLATFORM
+    constitutional_layer: INTEGRATION-AND-ECOSYSTEM
   - id: MOD-11
     name: Commerce
-    layer: DOMAIN
+    capability_group: DOMAIN
+    constitutional_layer: BUSINESS-DOMAINS
   - id: MOD-12
     name: Supply-and-Procurement
-    layer: DOMAIN
+    capability_group: DOMAIN
+    constitutional_layer: BUSINESS-DOMAINS
   - id: MOD-13
     name: Logistics-and-Trade
-    layer: DOMAIN
+    capability_group: DOMAIN
+    constitutional_layer: BUSINESS-DOMAINS
   - id: MOD-14
     name: Services-and-Partners
-    layer: DOMAIN
+    capability_group: DOMAIN
+    constitutional_layer: BUSINESS-DOMAINS
   - id: MOD-15
     name: Marketing-and-Advertising
-    layer: DOMAIN
+    capability_group: DOMAIN
+    constitutional_layer: BUSINESS-DOMAINS
   - id: MOD-16
     name: Data-and-Analytics
-    layer: INTELLIGENCE
+    capability_group: INTELLIGENCE
+    constitutional_layer: DATA-AND-INTELLIGENCE
   - id: MOD-17
     name: AI-and-Decision-Intelligence
-    layer: INTELLIGENCE
+    capability_group: INTELLIGENCE
+    constitutional_layer: DATA-AND-INTELLIGENCE
   - id: MOD-18
     name: Experience-and-Developer-Platform
-    layer: AFX-EXPERIENCE
-
+    capability_group: AFX-EXPERIENCE
+    constitutional_layer: AFX-EXPERIENCE
 layer_ownership:
   INFRASTRUCTURE: runtime_and_operational_foundation
   ENGINEERING-AND-GOVERNANCE: delivery_and_architecture_governance
-
+  CROSS-CUTTING-CONCERNS: shared_controls_without_duplicate_ownership
+  DATA-GOVERNANCE-AND-MASTER-DATA: stewardship_quality_lineage_and_reference_data
+  LIFECYCLE-AND-EVOLUTION: versioning_migration_compatibility_and_deprecation
 completion_contract:
   required: [architecture, ownership, api_contracts, events, authorization, tenant_rules, tests, observability, documentation, evidence]
   security_authority: AFX-CORE
