@@ -93,7 +93,12 @@ The following active guidance and architecture references must point to the elev
 - `docs/architecture/README.md`
 - `docs/architecture/system-context.md`
 - `docs/architecture/dependency-rules.md`
+- `docs/architecture/AFX-CORE-001-SPEC.md`
+- `docs/architecture/AFX-ARCHITECTURE-100-LOCK.md` (historical/superseded)
 - `.ai/architecture/dependency-graph.yaml`
+- `.ai/architecture/system-map.yaml`
+- `.ai/architecture/module-map.yaml`
+- `.ai/architecture/ownership-map.yaml`
 - `docs/architecture/adr/ADR-001-canonical-architecture-baseline.md`
 
 The historical `docs/architecture/AFX-MASTER-ARCH-001.md` must remain explicitly marked superseded and must not claim current implementation or governance authority.
@@ -105,9 +110,9 @@ Any future agent profile, architecture index, CI rule or engineering policy that
 - [ ] Master architecture v2.0 is referenced as the sole current constitutional authority.
 - [ ] AGENTS.md uses the eleven-layer model and preserves the trust, dependency and ownership invariants.
 - [ ] Chief Architect agent instructions use the eleven-layer model and prohibit self-approval.
-- [ ] Architecture index, system context, dependency rules and machine-readable dependency graph align with the Constitution.
-- [ ] Historical master architecture and ADR-001 are explicitly superseded while preserving historical traceability.
-- [ ] Repository-wide search confirms no active guidance or machine-readable policy claims a competing canonical taxonomy or authority.
+- [ ] Architecture index, system context, dependency rules, Core specification and machine-readable dependency/ownership maps align with the Constitution.
+- [ ] Historical master architecture, AFX-ARCHITECTURE-100 lock and ADR-001 are explicitly superseded or historical while preserving traceability.
+- [ ] Repository-wide scan of active text guidance and machine-readable architecture files finds no active competing canonical taxonomy; historical mentions are explicitly labelled historical/superseded.
 - [ ] Relevant CI checks pass on the exact proposed head commit.
 - [ ] Architecture Governance formally ratifies this lock and the repository alignment PR.
 
