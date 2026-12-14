@@ -1,10 +1,28 @@
-version: 1
-rules:
-  core: [identity, authentication, authorization, tenant_context, membership, policy, audit, consent, trust]
-  platform: [api, gateway, events, queue, workflow, search, cache, storage, notification, webhooks, scheduler, integration, localization, currency, documents]
-  domain: business_truth_only
-  intelligence: governed_consumption_only
-  AFX-EXPERIENCE: presentation_only
+version: 2
+architecture_authority: docs/architecture/AFX-MASTER-ARCH-001-v2.0.md
+architecture_lock: docs/architecture/ARCH-CANON-LOCK-001.md
+ownership:
+  AFX-CORE:
+    owns: [identity, authentication, authorization, tenant_context, membership, policy, audit, consent, trust]
+    rule: sole_security_authority
+  AFX-PLATFORM:
+    classification: capability_grouping_not_constitutional_layer
+    owns: [api, gateway, events, queue, workflow, search, cache, storage, notification, webhooks, scheduler, integration, localization, currency, documents]
+    rule: shared_capabilities_do_not_own_domain_truth_or_security_policy
+  BUSINESS-DOMAINS:
+    owns: bounded_context_business_truth_and_persistence
+    rule: explicit_single_owner_per_entity
+  DATA-AND-INTELLIGENCE:
+    owns: governed_analytics_products_only
+    rule: no_bypass_of_transactional_domain_truth
+  AFX-EXPERIENCE:
+    owns: presentation_and_interaction
+    rule: no_direct_database_access
+  INFRASTRUCTURE:
+    owns: runtime_and_operational_support
+    rule: no_business_truth_ownership
+  ENGINEERING-AND-GOVERNANCE:
+    owns: architecture_change_controls_and_delivery_evidence
 prohibitions:
   - experience_to_database
   - domain_to_other_domain_database
@@ -12,3 +30,4 @@ prohibitions:
   - ai_to_security_authority
   - parallel_identity_authority
   - parallel_token_authority
+  - platform_capability_to_duplicate_domain_policy
