@@ -1,38 +1,54 @@
-version: 1
+version: 2
 name: AFAGHX-SYSTEM-MAP
 status: governed
 source_of_truth:
-  constitution: AGENTS.md
-  master_architecture: docs/architecture/AFX-MASTER-ARCH-001-v2.0.md
-layers:
+  constitution: docs/architecture/AFX-MASTER-ARCH-001-v2.0.md
+  architecture_lock: docs/architecture/ARCH-CANON-LOCK-001.md
+constitutional_layers:
   AFX-CORE:
     authority: security_and_trust
     owns: [identity, authentication, authorization, tenant_context, organization, membership, rbac, policy, audit, consent, trust, configuration, feature_flags, registry]
-  AFX-PLATFORM:
-    authority: shared_platform_capabilities
-    owns: [api, gateway, events, queue, workflow, search, cache, storage, notification, webhooks, scheduler, integration, localization, currency, documents]
-  DOMAIN:
+  STAKEHOLDERS:
+    authority: ecosystem_participants
+    includes: [buyers, sellers, manufacturers, suppliers, marketers, partners, distributors, financial_and_institutional_actors]
+  BUSINESS-DOMAINS:
     authority: business_truth
-    rule: explicit_data_ownership
-  INTELLIGENCE:
+    rule: explicit_bounded_context_data_ownership
+  DATA-AND-INTELLIGENCE:
     authority: governed_data_and_ai
-    rule: never_bypass_security_or_domain_truth
+    rule: consumes_approved_contracts_events_and_data_products
   AFX-EXPERIENCE:
     authority: user_interfaces
-    rule: never_direct_database_access
+    rule: presentation_and_interaction_only_no_direct_database_access
   INFRASTRUCTURE:
     authority: runtime_and_operational_foundation
     rule: supports_all_layers_without_owning_business_truth
-  ENGINEERING_AND_GOVERNANCE:
+  ENGINEERING-AND-GOVERNANCE:
     authority: architecture_and_delivery_governance
     rule: contracts_tests_ci_security_and_evidence_are_mandatory
-request_flow: Authentication -> Identity -> TenantContext -> Membership -> RBAC/Permission -> Policy -> ResourceState
+  INTEGRATION-AND-ECOSYSTEM:
+    authority: governed_external_and_internal_integrations
+    rule: explicit_contract_security_failure_and_observability_models
+  CROSS-CUTTING-CONCERNS:
+    authority: shared_architectural_controls
+    rule: no_duplicate_ownership_or_hidden_authority
+  DATA-GOVERNANCE-AND-MASTER-DATA:
+    authority: stewardship_and_data_definitions
+    rule: quality_lineage_and_authoritative_reference_data
+  LIFECYCLE-AND-EVOLUTION:
+    authority: controlled_change
+    rule: versioning_migration_compatibility_and_deprecation
+capability_groups:
+  AFX-PLATFORM:
+    classification: shared_platform_capability_grouping_not_constitutional_layer
+    includes: [api, gateway, events, queue, workflow, search, cache, storage, notification, webhooks, scheduler, integration, localization, currency, documents]
+request_flow: Gateway -> PersistentAfxCore -> AfxCoreRepository -> PostgreSQL
 trust_rules:
   deny_by_default: true
   tenant_context_required: true
   client_untrusted: true
   domain_direct_db_cross_access: false
   experience_direct_db_access: false
-  ai_direct_operational_truth: false
+  intelligence_direct_operational_truth: false
   core_direct_domain_dependency: false
   architecture_changes_require_adr: true
