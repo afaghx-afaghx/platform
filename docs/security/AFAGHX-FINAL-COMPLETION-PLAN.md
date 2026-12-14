@@ -126,7 +126,7 @@ Staging, security, resilience, backup/restore, observability and independent ass
 
 ## 7. Current decision
 
-The repository has a locked five-layer architecture, explicit layer-boundary documentation, and a working AFX-CORE security baseline. Persistent authentication/session behavior has additional database and concurrency coverage, and the persistent test suite has been corrected to use asynchronous rejection assertions and deterministic pool cleanup.
+The repository's current intended constitutional architecture is the eleven-layer responsibility model in `docs/architecture/AFX-MASTER-ARCH-001-v2.0.md`. The eleven layers are not a linear runtime sequence; `AFX-PLATFORM` remains a shared capability grouping rather than a separate constitutional layer. Repository alignment is under review in PR #301, and formal Architecture Governance ratification remains pending. Persistent authentication/session behavior has additional database and concurrency coverage, and the persistent test suite has been corrected to use asynchronous rejection assertions and deterministic pool cleanup.
 
 However, the project remains **RED / NOT RELEASE READY** until the mandatory controls in `docs/security/AFX-CORE-GATE-01-CLOSURE-MATRIX.md` are closed with real evidence. In particular, browser-level WebAuthn, MFA/recovery, HTTP security boundary, KMS rotation evidence, workload identity, security scanning, threat-model review and independent penetration testing remain release conditions.
 
