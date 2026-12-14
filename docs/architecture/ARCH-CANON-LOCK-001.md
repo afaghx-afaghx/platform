@@ -88,12 +88,14 @@ When a contradiction is found:
 
 The following active guidance and architecture references must point to the eleven-layer Constitution and must not introduce a competing taxonomy or imply a different current authority:
 
+- `README.md`
 - `AGENTS.md`
 - `.github/agents/afaghx-architect.agent.md`
 - `docs/architecture/README.md`
 - `docs/architecture/system-context.md`
 - `docs/architecture/dependency-rules.md`
 - `docs/architecture/AFX-CORE-001-SPEC.md`
+- `docs/security/AFAGHX-FINAL-COMPLETION-PLAN.md`
 - `docs/architecture/AFX-ARCHITECTURE-100-LOCK.md` (historical/superseded)
 - `.ai/architecture/dependency-graph.yaml`
 - `.ai/architecture/system-map.yaml`
