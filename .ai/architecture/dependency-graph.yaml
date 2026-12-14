@@ -1,11 +1,59 @@
-version: 1
+version: 2
 status: governed
-direction:
-  AFX-EXPERIENCE: [AFX-PLATFORM, DOMAIN]
-  DOMAIN: [AFX-CORE, AFX-PLATFORM]
-  AFX-PLATFORM: [AFX-CORE]
-  INTELLIGENCE: [approved_contracts, approved_events, governed_data_products]
-  AFX-CORE: []
+architecture_authority: docs/architecture/AFX-MASTER-ARCH-001-v2.0.md
+architecture_lock: docs/architecture/ARCH-CANON-LOCK-001.md
+layer_taxonomy:
+  count: 11
+  semantics: responsibility_groupings_not_linear_runtime_sequence
+runtime_capabilities:
+  AFX-EXPERIENCE:
+    may_consume:
+      - canonical_api
+      - approved_application_contracts
+    forbidden:
+      - direct_database_access
+  DOMAIN:
+    may_depend_on:
+      - AFX-CORE_security_contracts
+      - owned_repository_interfaces
+      - approved_platform_capabilities
+    owns:
+      - bounded_context_business_rules
+      - bounded_context_persistence
+    forbidden:
+      - other_domain_persistence
+      - parallel_identity_or_authorization
+  AFX-PLATFORM:
+    classification: platform_capability_grouping_not_constitutional_layer
+    may_provide:
+      - api_gateway
+      - events
+      - queues
+      - workflow
+      - search
+      - cache
+      - storage
+    forbidden:
+      - domain_policy_ownership
+      - parallel_security_authority
+  DATA_AND_INTELLIGENCE:
+    may_consume:
+      - approved_contracts
+      - approved_events
+      - governed_data_products
+    forbidden:
+      - transactional_truth_bypass
+  AFX-CORE:
+    may_depend_on: []
+    owns:
+      - identity
+      - authentication
+      - authorization
+      - tenant_context
+      - membership
+      - policy
+      - audit
+      - core_trust_primitives
 forbidden:
   - EXPERIENCE -> database
   - DOMAIN -> DOMAIN.persistence
