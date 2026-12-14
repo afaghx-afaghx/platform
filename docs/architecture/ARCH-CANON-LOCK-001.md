@@ -86,22 +86,29 @@ When a contradiction is found:
 
 ## 7. Repository alignment requirements
 
-The following files must state or reference the eleven-layer canonical model without introducing a competing layer count:
+The following active guidance and architecture references must point to the eleven-layer Constitution and must not introduce a competing taxonomy or imply a different current authority:
 
 - `AGENTS.md`
 - `.github/agents/afaghx-architect.agent.md`
+- `docs/architecture/README.md`
+- `docs/architecture/system-context.md`
+- `docs/architecture/dependency-rules.md`
+- `.ai/architecture/dependency-graph.yaml`
 - `docs/architecture/adr/ADR-001-canonical-architecture-baseline.md`
 
-Any future agent profile, architecture index, CI rule or engineering policy that defines the layer taxonomy must reference the constitutional master architecture and this lock.
+The historical `docs/architecture/AFX-MASTER-ARCH-001.md` must remain explicitly marked superseded and must not claim current implementation or governance authority.
+
+Any future agent profile, architecture index, CI rule or engineering policy that defines the layer taxonomy must reference the constitutional master architecture and this lock. A platform capability grouping such as AFX-PLATFORM may remain in dependency documentation, but it must not be described as a separate constitutional layer.
 
 ## 8. Acceptance criteria
 
 - [ ] Master architecture v2.0 is referenced as the sole current constitutional authority.
 - [ ] AGENTS.md uses the eleven-layer model and preserves the trust, dependency and ownership invariants.
 - [ ] Chief Architect agent instructions use the eleven-layer model and prohibit self-approval.
-- [ ] ADR-001 is explicitly marked superseded while preserving its historical content.
-- [ ] Repository-wide search finds no active instruction claiming that five or seven layers are the current canonical model, except clearly marked historical records.
-- [ ] Relevant CI checks pass on the proposed branch.
+- [ ] Architecture index, system context, dependency rules and machine-readable dependency graph align with the Constitution.
+- [ ] Historical master architecture and ADR-001 are explicitly superseded while preserving historical traceability.
+- [ ] Repository-wide search confirms no active guidance or machine-readable policy claims a competing canonical taxonomy or authority.
+- [ ] Relevant CI checks pass on the exact proposed head commit.
 - [ ] Architecture Governance formally ratifies this lock and the repository alignment PR.
 
 ## 9. Current decision status
