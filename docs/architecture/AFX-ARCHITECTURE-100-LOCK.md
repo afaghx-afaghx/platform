@@ -1,80 +1,65 @@
-# AFX-ARCHITECTURE-100 — Architecture Lock
+# AFX-ARCHITECTURE-100 — Historical Architecture Lock
 
-**Status:** LOCKED
-**Version:** 2.0.0
-**Date:** 2026-09-07
-**Authority:** AFAGHX Architecture Governance
+**Status:** SUPERSEDED / HISTORICAL  
+**Version:** 2.0.0  
+**Original date:** 2026-09-07  
+**Current authority:** `docs/architecture/AFX-MASTER-ARCH-001-v2.0.md`  
+**Current governance control:** `docs/architecture/ARCH-CANON-LOCK-001.md`
 
-## Decision
+## Historical purpose
 
-The AFAGHX master architecture is frozen at `AFX-MASTER-ARCH-001 v2.0`. This lock prevents architecture drift during implementation. New functionality must fit an existing layer and ownership boundary; structural changes require an ADR.
+This document records the earlier architecture lock for historical traceability. Its seven-layer taxonomy is no longer the current constitutional taxonomy and must not be used to govern new implementation or review decisions.
 
-## Canonical seven layers
+The current constitutional architecture defines eleven responsibility layers:
 
 1. AFX-CORE
-2. AFX-PLATFORM
-3. BUSINESS DOMAIN
+2. STAKEHOLDERS
+3. BUSINESS DOMAINS
 4. DATA & INTELLIGENCE
 5. AFX-EXPERIENCE
 6. INFRASTRUCTURE
 7. ENGINEERING & GOVERNANCE
+8. INTEGRATION & ECOSYSTEM
+9. CROSS-CUTTING CONCERNS
+10. DATA GOVERNANCE & MASTER DATA
+11. LIFECYCLE & EVOLUTION
 
-## Core is frozen as the single trust foundation
+These are responsibility groupings, not a mandatory sequential runtime chain.
 
-AFX-CORE owns:
+## Enduring security and ownership invariants
 
-`Identity, User Lifecycle, Credentials, Authentication, Sessions, Organization, Membership, Tenant Context, RBAC, Authorization, Policy, Audit, Consent, Trust, Configuration, Feature Flags, Registry.`
+The following principles remain in force under the current Constitution:
 
-It does not own product, commerce, order, payment, supplier, factory, procurement, logistics, marketing, advertising, analytics, AI, SEO, or other business-domain truth.
-
-## Boundary rules
-
+- AFX-CORE is the sole identity, authentication, authorization and trust authority.
 - Experience never accesses persistence directly.
 - Domains never access another domain's persistence.
 - Core never depends on business domains.
-- AI/analytics never bypass approved contracts, events, or governed data products.
-- Security context is established before resource access.
+- Data & Intelligence consumes approved contracts, events and governed data products.
+- Security context is established and validated before protected resource access.
 - Authorization is deny-by-default and tenant-aware.
-- Secrets and cryptographic material remain behind the KMS/secrets boundary.
+- Secrets and cryptographic material remain behind an explicit KMS/secrets boundary.
 - Public APIs and events are explicit and versioned.
 - Security failures fail closed.
+- Production readiness requires executable evidence; architecture documentation alone is not proof.
 
-## Architecture artifacts that constitute the lock
+## Historical capability grouping
 
-- `AGENTS.md` — engineering constitution
-- `docs/architecture/AFX-MASTER-ARCH-001-v2.0.md` — current master architecture
-- `docs/architecture/AFX-MASTER-ARCH-001.md` — superseded v1 historical baseline
-- `docs/architecture/AFX-CORE-001-SPEC.md` — executable Core boundary/specification
-- `docs/architecture/dependency-rules.md` — dependency constraints
-- `docs/architecture/system-context.md` — system context
-- `docs/architecture/adr/ADR-001-canonical-architecture-baseline.md` — baseline decision
-- `.ai/architecture/system-map.yaml` — governed system map
-- `.ai/architecture/module-map.yaml` — governed module registry
+The former AFX-PLATFORM grouping remains a useful way to organize shared capabilities such as API, Gateway, events, queues, workflow, search, cache, storage, notification and integration. It is not a separate constitutional layer and does not own domain policy or security authority.
 
-## Exit criteria
+## Supersession and current references
 
-Architecture is considered 100% complete when:
+For current architecture, dependency direction and implementation decisions, use:
 
-- the seven-layer model is consistent across governance artifacts;
-- AFX-CORE ownership and exclusions are explicit;
-- actor, tenant, authorization, policy and persistence boundaries are explicit;
-- dependency direction is explicit;
-- API/event/versioning rules are explicit;
-- security and cryptographic trust boundaries are explicit;
-- architecture-controlled changes require ADR;
-- implementation can proceed without reopening the master architecture for ordinary features.
+- `AFX-MASTER-ARCH-001-v2.0.md` — constitutional master architecture.
+- `ARCH-CANON-LOCK-001.md` — authority hierarchy and change control.
+- `dependency-rules.md` — runtime dependencies and ownership.
+- `system-context.md` — system and trust boundaries.
+- `.ai/architecture/system-map.yaml` and `.ai/architecture/module-map.yaml` — machine-readable governed maps.
+
+The earlier seven-layer acceptance criteria and any statement that the architecture is complete based on that taxonomy are historical only.
 
 ## Important separation
 
-**Architecture 100% is not the same claim as production security 100%.** Production security remains governed by the G01 security closure matrix and requires executable tests, CI, runtime evidence, infrastructure controls and environment-dependent acceptance. No architecture lock may be used to falsely mark those controls complete.
+**Architecture definition is not production security proof.** Production security remains governed by the applicable security closure matrix and requires executable tests, CI, runtime evidence, infrastructure controls and environment-dependent acceptance. No architecture lock may be used to falsely mark those controls complete.
 
-## Next engineering gate
-
-With `AFX-MASTER-ARCH-001 v2.0` locked, implementation proceeds through:
-
-`AFX-CORE Specification → ERD/Schema → API Contracts → Event Contracts → Tests → CI → Runtime Evidence → G01 Security Closure → Domain Unfreeze.`
-
-
-## Version authority reconciliation
-
-`AFX-MASTER-ARCH-001 v2.0` is the current constitutional master architecture. `AFX-MASTER-ARCH-001.md` v1.0 remains as a historical baseline and is superseded for current implementation decisions. New architecture work must reference v2.0 unless an ADR explicitly states otherwise.
+The sequence from Core specification through ERD/schema, API contracts, tests, CI, runtime evidence and security closure remains a roadmap only; each stage requires its own approval and evidence.
