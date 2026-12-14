@@ -4,27 +4,35 @@
 
 AFAGHX is an ecosystem platform for commerce, industry, services, business communication, intelligence, and extensible digital capabilities. It is not a single storefront and not a collection of loosely coupled features.
 
-## Architectural baseline
+## Constitutional architecture
 
-The repository follows the approved five-layer spine:
+The sole current architecture authority is `docs/architecture/AFX-MASTER-ARCH-001-v2.0.md`, governed by `docs/architecture/ARCH-CANON-LOCK-001.md`.
 
-1. **AFX-CORE** — the single trust foundation: Identity, User lifecycle, Credentials, Authentication, Authorization, Organization, Membership, Tenant Context, RBAC, Policy, Audit, Consent, Trust, Configuration, Feature Flags, Registry.
-2. **AFX-PLATFORM** — shared platform capabilities: API, Gateway, Events, Queue, Workflow, Search, Cache, Storage, Notification, Webhooks, Scheduler, Integration, Localization, Currency, Documents.
-3. **DOMAIN** — independently bounded business capabilities with explicit persistence ownership.
-4. **INTELLIGENCE** — AI, analytics, recommendations, automation, risk and governed data products.
-5. **EXPERIENCE** — web, mobile, administration and role-specific applications.
+The Constitution defines eleven architectural responsibility layers:
 
-### Canonical security/request flow
+1. **AFX-CORE** — identity, authentication, authorization, tenant context, membership and trust.
+2. **STAKEHOLDERS** — buyers, sellers, manufacturers, suppliers, partners and institutional participants.
+3. **BUSINESS DOMAINS** — independently bounded business capabilities with explicit persistence ownership.
+4. **DATA & INTELLIGENCE** — governed data, analytics, AI and decision intelligence.
+5. **AFX-EXPERIENCE** — web, mobile, administration and role-specific experiences.
+6. **INFRASTRUCTURE** — runtime, networks, storage, observability, resilience and operations.
+7. **ENGINEERING & GOVERNANCE** — source, contracts, tests, CI/CD, security engineering and change governance.
+8. **INTEGRATION & ECOSYSTEM** — controlled internal/external integrations through explicit contracts.
+9. **CROSS-CUTTING CONCERNS** — multi-tenancy, localization, currency, privacy, performance and resilience.
+10. **DATA GOVERNANCE & MASTER DATA** — stewardship, quality, lineage and authoritative reference data.
+11. **LIFECYCLE & EVOLUTION** — versioning, migration, compatibility, deprecation and controlled evolution.
 
-`Authentication → Identity → Tenant/Organization Context → Membership → RBAC/Permission → Policy → Resource State`
+These are responsibility groupings, not a mandatory linear runtime sequence. `AFX-PLATFORM` remains a useful capability grouping for API, Gateway, events, queues, workflow, search, cache, storage and related services; it is not a separate constitutional layer.
 
-### Canonical dependency direction
+## Canonical runtime and trust boundaries
 
-`EXPERIENCE → PLATFORM / DOMAIN → CORE`
+The canonical production authentication/runtime persistence path is:
 
-`INTELLIGENCE → approved contracts / events / governed data products`
+`Gateway → PersistentAfxCore → AfxCoreRepository → PostgreSQL`
 
-Experience never connects directly to databases. Domains never bypass another domain's persistence boundary. Domain modules never create independent authentication silos.
+The protected request flow validates identity, tenant context, membership, permissions, policy and resource state before access. The runtime flow and eleven-layer responsibility taxonomy describe different concerns.
+
+Experience never connects directly to databases. Domains never bypass another domain's persistence boundary. Domain modules never create independent authentication or authorization authorities. Security failures fail closed.
 
 ## Repository organization
 
@@ -33,7 +41,7 @@ The target structure is materialized incrementally without creating meaningless 
 ```text
 .github/        CI, security gates, governance, templates
 core/           AFX-CORE trust foundation
-platform/       shared platform services
+platform/       shared platform capabilities
 domains/        bounded business contexts
 intelligence/   governed intelligence capabilities
 experience/     user-facing applications
@@ -53,7 +61,7 @@ resources/      views, localization and frontend resources
 - Security and tenant isolation are foundational.
 - Contracts are explicit and versioned.
 - Business domains own business rules and data.
-- CORE owns identity and trust primitives.
+- AFX-CORE owns identity and trust primitives.
 - Prefer asynchronous events for decoupled cross-domain workflows.
 - Infrastructure is reproducible as code.
 - Secrets never belong in source control.
@@ -63,6 +71,6 @@ resources/      views, localization and frontend resources
 
 ## Status
 
-The architectural baseline is formally established. Implementation proceeds inside this spine; future structural changes require an ADR and architecture review.
+The eleven-layer constitutional architecture is the intended current model. Formal Architecture Governance ratification of the repository alignment change remains pending; implementation and production readiness are governed separately by executable gates and evidence.
 
 See `AGENTS.md` and `docs/architecture/` for the governing specification.
