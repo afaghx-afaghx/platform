@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071d33">
+  <meta name="description" content="مرکز مالی و حسابداری AFAGHX">
+  <title>مرکز مالی AFAGHX</title>
+  <link rel="stylesheet" href="./finance.css">
+  <script src="./finance.js" defer></script>
+</head>
+<body>
+  <div class="finance-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="./finance.html" aria-label="AFAGHX Finance">
+        <span class="brand-mark">A</span><span><b>AFAGHX</b><small>FINANCE & ACCOUNTING</small></span>
+      </a>
+      <div class="company-switch">
+        <span class="company-icon">▦</span><span><small data-i18n="activeCompany">شرکت فعال</small><b data-i18n="companyPending">انتخاب شرکت پس از اتصال</b></span><span class="chevron">⌄</span>
+      </div>
+      <div class="nav-caption" data-i18n="workspace">فضای مالی</div>
+      <nav id="finance-nav" aria-label="ناوبری مالی"></nav>
+      <div class="sidebar-bottom">
+        <div class="connection-state"><i></i><span data-i18n="apiPending">اتصال API تأیید نشده</span></div>
+        <a class="back-link" href="./dashboard.html" data-i18n="backToEcosystem">بازگشت به اکوسیستم</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><button id="menu-toggle" class="icon-button" aria-label="بازکردن منو">☰</button><b>AFAGHX Finance</b></div>
+        <div class="breadcrumb"><span data-i18n="breadcrumbHome">اکوسیستم</span><span> / </span><b data-i18n="breadcrumbFinance">مدیریت مالی و حسابداری</b></div>
+        <div class="top-actions">
+          <span class="environment-pill"><i></i><span data-i18n="environment">محیط طراحی؛ بدون داده عملیاتی</span></span>
+          <button class="language-button" id="language-toggle" type="button">EN</button>
+          <button class="profile-button" type="button" aria-label="پروفایل">AF</button>
+        </div>
+      </header>
+
+      <section class="page-content">
+        <div class="page-heading">
+          <div><div class="eyebrow" data-i18n="eyebrow">AFAGHX FINANCIAL CONTROL CENTER</div><h1 id="page-title">نمای کلی مالی</h1><p id="page-description">تصویر یکپارچه وضعیت مالی شرکت‌ها، تعهدات، نقدینگی و کنترل‌های حسابداری.</p></div>
+          <div class="heading-actions"><span class="period-chip" data-i18n="period">دوره مالی: پس از انتخاب شرکت</span><button class="outline-button" id="refresh-button" type="button" disabled data-i18n="refresh">به‌روزرسانی</button></div>
+        </div>
+
+        <div class="notice" role="status"><span class="notice-icon">!</span><div><b data-i18n="noticeTitle">اتصال عملیاتی هنوز برقرار نشده است</b><p data-i18n="noticeBody">این محیط، پوسته تجربه و ساختار رابط کاربری است. هیچ مانده، سند، تراکنش یا شاخص مالی ساختگی نمایش داده نمی‌شود. داده‌ها پس از اتصال API مصوب و عبور از کنترل‌های امنیتی بارگذاری خواهند شد.</p></div></div>
+
+        <section class="metric-grid" aria-label="شاخص‌های مالی" id="metric-grid">
+          <article class="metric-card"><span data-i18n="metricCash">مانده نقد و بانک</span><strong>—</strong><small data-i18n="unavailable">داده عملیاتی در دسترس نیست</small></article>
+          <article class="metric-card"><span data-i18n="metricReceivable">حساب‌های دریافتنی</span><strong>—</strong><small data-i18n="unavailable">داده عملیاتی در دسترس نیست</small></article>
+          <article class="metric-card"><span data-i18n="metricPayable">حساب‌های پرداختنی</span><strong>—</strong><small data-i18n="unavailable">داده عملیاتی در دسترس نیست</small></article>
+          <article class="metric-card"><span data-i18n="metricProfit">سود و زیان دوره</span><strong>—</strong><small data-i18n="unavailable">داده عملیاتی در دسترس نیست</small></article>
+        </section>
+
+        <section class="dashboard-grid" id="dashboard-panels">
+          <article class="panel chart-panel"><div class="panel-header"><div><span class="panel-kicker" data-i18n="financialOverview">FINANCIAL OVERVIEW</span><h2 data-i18n="cashFlowTitle">جریان نقدینگی</h2></div><span class="muted-tag" data-i18n="awaitingData">در انتظار داده معتبر</span></div><div class="empty-chart"><div class="chart-placeholder"><span>—</span><small data-i18n="chartPlaceholder">نمودار پس از دریافت داده تأییدشده نمایش داده می‌شود</small></div></div></article>
+          <article class="panel"><div class="panel-header"><div><span class="panel-kicker" data-i18n="controlCenter">CONTROL CENTER</span><h2 data-i18n="controlTitle">کنترل‌های مالی</h2></div></div><ul class="control-list"><li><span data-i18n="controlPeriods">وضعیت دوره‌های مالی</span><b data-i18n="notConnected">متصل نیست</b></li><li><span data-i18n="controlApprovals">اسناد در انتظار تأیید</span><b>—</b></li><li><span data-i18n="controlReconciliation">مغایرت‌های بانکی</span><b>—</b></li><li><span data-i18n="controlAudit">وضعیت ثبت رویداد ممیزی</span><b data-i18n="notConnected">متصل نیست</b></li></ul></article>
+        </section>
+
+        <section class="panel module-panel">
+          <div class="panel-header"><div><span class="panel-kicker" data-i18n="modulesKicker">FINANCE MODULES</span><h2 data-i18n="modulesTitle">ماژول‌های مرکز مالی</h2></div><span class="module-count" id="module-count">۱۴ ماژول</span></div>
+          <div class="module-grid" id="module-grid"></div>
+        </section>
+
+        <footer class="page-footer"><span>AFAGHX · Finance Experience</span><span data-i18n="footerText">نسخه پایه رابط کاربری · فاقد اتصال به عملیات مالی واقعی</span></footer>
+      </section>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="mobile-scrim"></div>
+</body>
+</html>
