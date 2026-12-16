@@ -83,7 +83,7 @@ jobs:
         if: always()
         run: |
           mkdir -p evidence
-          printf 'gate=SYS-SEC\nsha=%s\nrun_id=%s\nnode=%s\nresult=SEE_JOB_CONCLUSION\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(node --version 2>/dev/null || true)" > evidence/sys-sec.txt
+          printf 'gate=SYS-SEC\nsha=%s\nrun_id=%s\nnode=%s\njob_status=${{ job.status }}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(node --version 2>/dev/null || true)" > evidence/sys-sec.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -171,14 +171,16 @@ jobs:
           pg_dump -h 127.0.0.1 -U afaghx -d afaghx_test -Fc -f /tmp/afaghx-review.dump
           createdb -h 127.0.0.1 -U afaghx afaghx_restore_test
           pg_restore -h 127.0.0.1 -U afaghx -d afaghx_restore_test --exit-on-error /tmp/afaghx-review.dump
-          restored=$(psql -h 127.0.0.1 -U afaghx -d afaghx_restore_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'domain_%';")
-          test "$restored" -eq 11
-          echo "Backup/restore verified: $restored domain tables restored."
+          before=$(psql -h 127.0.0.1 -U afaghx -d afaghx_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema') AND table_type='BASE TABLE';")
+          after=$(psql -h 127.0.0.1 -U afaghx -d afaghx_restore_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema') AND table_type='BASE TABLE';")
+          test "$before" -gt 0
+          test "$before" -eq "$after"
+          echo "Backup/restore verified: $before tables before and $after after restore."
       - name: Write PostgreSQL evidence
         if: always()
         run: |
           mkdir -p evidence
-          printf 'gate=SYS-PG\nsha=%s\nrun_id=%s\npostgres=%s\nresult=SEE_JOB_CONCLUSION\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(psql -h 127.0.0.1 -U afaghx -d afaghx_test -Atc 'select version()' 2>/dev/null || true)" > evidence/sys-pg.txt
+          printf 'gate=SYS-PG\nsha=%s\nrun_id=%s\npostgres=%s\njob_status=${{ job.status }}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(psql -h 127.0.0.1 -U afaghx -d afaghx_test -Atc 'select version()' 2>/dev/null || true)" > evidence/sys-pg.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
