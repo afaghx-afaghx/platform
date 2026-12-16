@@ -1,36 +1,57 @@
-# AFAGHX — Independent Reviewer Roles
+# AFAGHX — System-Defined Review Gates
 
-**Status:** Proposed governance process; not an appointment of reviewers.  
-**Scope:** Review-role definition only. This document does not change the AFAGHX Canon, authorize infrastructure execution, authorize production deployment, or permit merging.
+**Status:** Proposed automated governance controls.  
+**Scope:** Defines four machine-executed review gates. It does not claim human independence, approve a merge, authorize database execution, or authorize production deployment.
 
-## Required independent review roles
+## Decision
 
-| Role | English title | Scope of review | Required evidence |
+AFAGHX will not block progress merely because four external reviewers have not yet been appointed. The four review responsibilities are implemented as system-defined controls that run against an exact repository commit.
+
+These controls are automated evidence producers, not independent human reviewers. Their results must never be represented as human approval or specialist certification.
+
+## Four system review gates
+
+| Gate ID | System role | Responsibility | Minimum evidence |
 |---|---|---|---|
-| Architecture | Software Architecture Reviewer | Dependency direction, boundaries, ADR consistency, domain isolation, extensibility | Written review tied to the exact commit SHA; findings and disposition |
-| Security | Security Reviewer | Authentication, authorization, tenant isolation, secrets, threat model, auditability | Written review tied to the exact commit SHA; findings and disposition |
-| Accounting | Accounting & IFRS Reviewer | Double-entry correctness, posting lifecycle, periods, multi-entity and multi-currency behavior, standards separation | Written review tied to the exact commit SHA; findings and disposition |
-| Infrastructure | Infrastructure & PostgreSQL Reviewer | PostgreSQL schema/migrations, constraints, transactions, backups, deployment and recovery controls | Written review tied to the exact commit SHA; findings and disposition |
+| SYS-ARCH | Architecture Gate | Validate dependency direction, layer boundaries, ADR/Canon consistency, domain isolation, contract compatibility, and prohibited imports | Static architecture checks, dependency graph/report, test results, exact commit SHA |
+| SYS-SEC | Security Gate | Validate authentication and authorization enforcement, tenant isolation, immutable security context handling, secret exposure, dependency vulnerabilities, and security regression tests | Security tests, static analysis/dependency scan reports, threat-control results, exact commit SHA |
+| SYS-ACC | Accounting Integrity Gate | Validate balanced double-entry vouchers, posting lifecycle, period controls, ledger reconstruction/reconciliation, entity isolation, currency precision, and standards/compliance separation | Accounting invariant tests, reconciliation results, migration tests, exact commit SHA |
+| SYS-PG | PostgreSQL & Operations Gate | Validate schema constraints, migration reversibility/safety, transaction behavior, indexes/query plans where required, backup/restore evidence, and deployment safeguards | PostgreSQL integration tests, migration/rollback results, backup/restore drill evidence, exact commit SHA |
 
-## Independence and identity requirements
+## Required execution contract
 
-1. Each role must be filled by a real, identifiable reviewer using their own GitHub account.
-2. A role title is not a GitHub username and must never be entered as though it were an account.
-3. Reviewers must be independent of the implementation being reviewed and must disclose relevant conflicts of interest.
-4. One person must not be counted as four independent approvals. Any exception requires an explicit governance decision and must not be represented as four independent reviews.
-5. A requested review is not an approval. Only a submitted review on the target pull request, from the identified reviewer account, counts as review evidence.
-6. Review evidence must identify the repository, pull request, exact head commit SHA, reviewer identity, review decision, date, findings, and resolution status.
+Each gate must:
+1. Run from a trusted CI workflow on the exact commit SHA under review.
+2. Use deterministic, version-controlled checks wherever practical.
+3. Emit a machine-readable result and a human-readable report.
+4. Record gate ID, repository, PR number (when applicable), commit SHA, workflow run, tool/check versions, timestamp, result, findings, and evidence references.
+5. Fail closed: missing evidence, skipped required checks, stale results, or an unrecognized result must not be treated as PASS.
+6. Re-run whenever the reviewed head SHA changes. Evidence from an earlier SHA cannot approve a later SHA.
 
-## Acceptance gate
+Allowed gate results: `PASS`, `FAIL`, `BLOCKED`, `NOT_PROVEN`.
 
-- Four independent reviews are recorded against the same exact head SHA.
-- All blocking and high-severity findings are resolved and verified.
-- Documentation and implementation are consistent.
-- Required automated checks are green for that SHA.
-- Evidence is retained in the project governance record.
+- `PASS`: all required checks for that gate ran successfully and evidence is attached.
+- `FAIL`: one or more checks found a defect or violated invariant.
+- `BLOCKED`: execution could not safely proceed because a prerequisite or permission is missing.
+- `NOT_PROVEN`: required evidence or a required check is absent, incomplete, stale, or unverifiable.
 
-Until every applicable condition is proven, the change remains unapproved for merge and does not authorize operational database execution or production release.
+## Merge and operational policy
 
-## Current status
+- All four system gates must report `PASS` for the exact current head SHA.
+- Required CI checks must be green for that same SHA.
+- Any blocking/high-severity finding must be fixed and re-tested.
+- The merge policy must reject stale or missing gate evidence.
+- Database execution and production release remain separate, explicitly authorized stages; passing review gates alone does not grant either permission.
+- Human specialist review may be added later for high-risk changes or regulatory sign-off. It must be recorded separately and must not be simulated by a system account or automated check.
 
-The four roles are defined here as governance positions. This file does not claim that four people have been appointed or that any review has been completed. The security role's appearance in repository access settings, if applicable, is not itself evidence of a completed security review.
+## Independence and trust boundary
+
+The four gates are logically separated by scope and produce distinct evidence. They are not four independent people and do not provide independent professional assurance. Their trust depends on protected workflow definitions, controlled permissions, pinned tool versions, auditable logs, and protection against changes by the code under review.
+
+Where a change modifies a gate, its workflow, its policy, or its evidence verifier, that change requires an additional protected review path. A gate must not be allowed to weaken or bypass itself in the same untrusted change.
+
+## Current implementation status
+
+This document defines the target system roles and acceptance contract. It does not claim that the CI workflows, scanners, accounting tests, PostgreSQL integration tests, backup/restore drills, or merge protections have already been implemented or passed.
+
+Until implementation and evidence are verified on the exact commit SHA, each unimplemented or unevidenced gate is `NOT_PROVEN`, and no merge, operational database execution, or production release is authorized by this document.
