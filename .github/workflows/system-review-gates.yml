@@ -1,0 +1,186 @@
+name: AFAGHX System Review Gates
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: afaghx-system-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sys-arch:
+    name: SYS-ARCH — Architecture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Verify canonical architecture inputs
+        run: |
+          set -euo pipefail
+          for f in AGENTS.md .ai/command-center.yaml .ai/policies/engineering.md .ai/providers.yaml .ai/evidence/evidence-schema.yaml .ai/contracts/module-contract.yaml .ai/contracts/agent-contract.yaml docs/architecture/AFX-MASTER-ARCH-001-v2.0.md .ai/architecture/system-map.yaml experience/validate-module-registry.mjs; do
+            test -f "$f" || { echo "Missing required architecture input: $f"; exit 1; }
+          done
+          grep -q 'Status.*FINAL / CONSTITUTIONAL' docs/architecture/AFX-MASTER-ARCH-001-v2.0.md
+          grep -q 'master_architecture: docs/architecture/AFX-MASTER-ARCH-001-v2.0.md' .ai/architecture/system-map.yaml
+          node experience/validate-module-registry.mjs
+          git diff --check "origin/main...HEAD" -- ':!*.md' ':!**/*.md'
+      - name: Write architecture evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          printf 'gate=SYS-ARCH\nsha=%s\nrun_id=%s\nresult=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$([[ "$?" == 0 ]] && echo CHECKED || echo REVIEW_REQUIRED)" > evidence/sys-arch.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sys-arch-evidence-${{ github.run_id }}
+          path: evidence/
+
+  sys-sec:
+    name: SYS-SEC — Security
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: afxcore
+          POSTGRES_PASSWORD: afxcore
+          POSTGRES_DB: afxcore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U afxcore -d afxcore_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: core/AFX-CORE/package-lock.json
+      - name: Install locked dependencies
+        working-directory: core/AFX-CORE
+        run: npm ci --no-audit --no-fund
+      - name: Run authentication and authorization security tests
+        working-directory: core/AFX-CORE
+        run: npm run test:security
+      - name: Run persistence and concurrent refresh tests
+        working-directory: core/AFX-CORE
+        env:
+          DATABASE_URL: postgresql://afxcore:afxcore@localhost:5432/afxcore_test
+        run: npm run test:persistence
+      - name: Dependency vulnerability audit
+        working-directory: core/AFX-CORE
+        run: npm audit --omit=dev --audit-level=high
+      - name: Write security evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          printf 'gate=SYS-SEC\nsha=%s\nrun_id=%s\nnode=%s\nresult=SEE_JOB_CONCLUSION\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(node --version 2>/dev/null || true)" > evidence/sys-sec.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sys-sec-evidence-${{ github.run_id }}
+          path: evidence/
+
+  sys-acc:
+    name: SYS-ACC — Accounting Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Detect accounting implementation and required invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          required=(
+            "accounting/package.json"
+            "accounting/db/schema.sql"
+            "accounting/test/accounting-invariants.test.mjs"
+          )
+          missing=0
+          for f in "${required[@]}"; do
+            if [[ ! -f "$f" ]]; then
+              echo "NOT_PROVEN: missing $f"
+              missing=1
+            fi
+          done
+          if [[ "$missing" -ne 0 ]]; then
+            cat > evidence/sys-acc.txt <<EOF
+          gate=SYS-ACC
+          sha=$GITHUB_SHA
+          run_id=$GITHUB_RUN_ID
+          result=NOT_PROVEN
+          reason=Accounting implementation and executable double-entry invariant tests are not present at the required paths.
+          EOF
+            exit 1
+          fi
+          node --test accounting/test/accounting-invariants.test.mjs
+          cat > evidence/sys-acc.txt <<EOF
+          gate=SYS-ACC
+          sha=$GITHUB_SHA
+          run_id=$GITHUB_RUN_ID
+          result=PASS
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sys-acc-evidence-${{ github.run_id }}
+          path: evidence/
+
+  sys-pg:
+    name: SYS-PG — PostgreSQL and Operations
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: afaghx
+          POSTGRES_PASSWORD: afaghx
+          POSTGRES_DB: afaghx_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U afaghx -d afaghx_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://afaghx:afaghx@127.0.0.1:5432/afaghx_test
+      PGPASSWORD: afaghx
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install locked PostgreSQL client dependency
+        working-directory: core/AFX-CORE
+        run: npm ci --no-audit --no-fund
+      - name: Execute domain PostgreSQL integration test
+        run: node --test domains/runtime/postgres-domain.integration.test.mjs
+      - name: Verify backup and restore round trip
+        run: |
+          set -euo pipefail
+          pg_dump -h 127.0.0.1 -U afaghx -d afaghx_test -Fc -f /tmp/afaghx-review.dump
+          createdb -h 127.0.0.1 -U afaghx afaghx_restore_test
+          pg_restore -h 127.0.0.1 -U afaghx -d afaghx_restore_test --exit-on-error /tmp/afaghx-review.dump
+          restored=$(psql -h 127.0.0.1 -U afaghx -d afaghx_restore_test -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'domain_%';")
+          test "$restored" -eq 11
+          echo "Backup/restore verified: $restored domain tables restored."
+      - name: Write PostgreSQL evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          printf 'gate=SYS-PG\nsha=%s\nrun_id=%s\npostgres=%s\nresult=SEE_JOB_CONCLUSION\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(psql -h 127.0.0.1 -U afaghx -d afaghx_test -Atc 'select version()' 2>/dev/null || true)" > evidence/sys-pg.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sys-pg-evidence-${{ github.run_id }}
+          path: evidence/
