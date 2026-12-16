@@ -55,3 +55,15 @@ Where a change modifies a gate, its workflow, its policy, or its evidence verifi
 This document defines the target system roles and acceptance contract. It does not claim that the CI workflows, scanners, accounting tests, PostgreSQL integration tests, backup/restore drills, or merge protections have already been implemented or passed.
 
 Until implementation and evidence are verified on the exact commit SHA, each unimplemented or unevidenced gate is `NOT_PROVEN`, and no merge, operational database execution, or production release is authorized by this document.
+
+
+## Initial repository workflow inventory
+
+A read-only inspection of the current branch found existing workflow files that provide partial building blocks:
+
+- `.github/workflows/ai-architecture-gate.yml`: architecture/governance file checks and a limited boundary scan.
+- `.github/workflows/afx-core-security.yml`: AFX-CORE security and PostgreSQL persistence test execution with evidence artifacts.
+- `.github/workflows/domain-postgres-integration.yml`: domain PostgreSQL integration test.
+- `.github/workflows/ai-evidence-gate.yml`: evidence-contract and AI control-plane inventory checks.
+
+These files are not, by their presence alone, proof that SYS-ARCH, SYS-SEC, SYS-ACC, and SYS-PG are complete. In particular, this inspection did not establish a dedicated accounting-integrity gate or a complete PostgreSQL operations gate with verified backup/restore evidence. The existing workflows must be assessed, consolidated or extended, and run successfully before any gate can be marked PASS.
