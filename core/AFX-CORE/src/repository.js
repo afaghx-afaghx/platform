@@ -4,6 +4,14 @@ export class AfxCoreRepository {
   async findUserById() { throw new Error('not_implemented'); }
   async createMembership() { throw new Error('not_implemented'); }
   async findMembership() { throw new Error('not_implemented'); }
+  async createOrganization() { throw new Error('not_implemented'); }
+  async findOrganization() { throw new Error('not_implemented'); }
+  async createOrganizationMembership() { throw new Error('not_implemented'); }
+  async findOrganizationMembership() { throw new Error('not_implemented'); }
+  async grantOrganizationBranch() { throw new Error('not_implemented'); }
+  async listOrganizationBranchIds() { throw new Error('not_implemented'); }
+  async updateOrganizationStatus() { throw new Error('not_implemented'); }
+  async updateOrganizationMembershipStatus() { throw new Error('not_implemented'); }
   async grantRolePermission() { throw new Error('not_implemented'); }
   async hasRolePermission() { throw new Error('not_implemented'); }
   async createSession() { throw new Error('not_implemented'); }
@@ -30,6 +38,31 @@ CREATE TABLE IF NOT EXISTS afx_memberships (
   status TEXT NOT NULL CHECK (status IN ('active','disabled')),
   PRIMARY KEY (user_id, tenant_id)
 );
+CREATE TABLE IF NOT EXISTS afx_organizations (
+ id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, parent_organization_id TEXT,
+ kind TEXT NOT NULL CHECK (kind IN ('seller','branch')), legal_entity_ref TEXT,
+ status TEXT NOT NULL CHECK (status IN ('active','disabled')),
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(id,tenant_id),
+ FOREIGN KEY(parent_organization_id,tenant_id) REFERENCES afx_organizations(id,tenant_id),
+ CHECK ((kind='seller' AND parent_organization_id IS NULL) OR (kind='branch' AND parent_organization_id IS NOT NULL)),
+ CHECK (parent_organization_id IS NULL OR parent_organization_id <> id)
+);
+CREATE INDEX IF NOT EXISTS afx_organizations_tenant_idx ON afx_organizations(tenant_id,status);
+CREATE TABLE IF NOT EXISTS afx_organization_memberships (
+ id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES afx_users(id), tenant_id TEXT NOT NULL,
+ organization_id TEXT NOT NULL, roles JSONB NOT NULL DEFAULT '[]'::jsonb,
+ status TEXT NOT NULL CHECK (status IN ('active','disabled')), created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ UNIQUE(user_id,organization_id), UNIQUE(id,tenant_id),
+ FOREIGN KEY(organization_id,tenant_id) REFERENCES afx_organizations(id,tenant_id),
+ FOREIGN KEY(user_id,tenant_id) REFERENCES afx_memberships(user_id,tenant_id)
+);
+CREATE INDEX IF NOT EXISTS afx_org_memberships_user_tenant_idx ON afx_organization_memberships(user_id,tenant_id,status);
+CREATE TABLE IF NOT EXISTS afx_organization_membership_branches (
+ membership_id TEXT NOT NULL, tenant_id TEXT NOT NULL, branch_id TEXT NOT NULL,
+ PRIMARY KEY(membership_id,branch_id),
+ FOREIGN KEY(membership_id,tenant_id) REFERENCES afx_organization_memberships(id,tenant_id) ON DELETE CASCADE,
+ FOREIGN KEY(branch_id,tenant_id) REFERENCES afx_organizations(id,tenant_id) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS afx_role_permissions (
   role TEXT NOT NULL,
   permission TEXT NOT NULL,
@@ -42,8 +75,12 @@ CREATE TABLE IF NOT EXISTS afx_sessions (
   family_id TEXT NOT NULL,
   access_digest TEXT NOT NULL UNIQUE,
   access_expires_at TIMESTAMPTZ NOT NULL,
-  revoked BOOLEAN NOT NULL DEFAULT false
+  revoked BOOLEAN NOT NULL DEFAULT false,
+  organization_id TEXT,
+  organization_membership_id TEXT
 );
+ALTER TABLE afx_sessions ADD COLUMN IF NOT EXISTS organization_id TEXT;
+ALTER TABLE afx_sessions ADD COLUMN IF NOT EXISTS organization_membership_id TEXT;
 CREATE TABLE IF NOT EXISTS afx_refresh_families (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES afx_users(id),
@@ -86,6 +123,62 @@ export class PostgresAfxCoreRepository extends AfxCoreRepository {
     const { rows } = await this.pool.query('SELECT user_id AS "userId",tenant_id AS "tenantId",roles,status FROM afx_memberships WHERE user_id=$1 AND tenant_id=$2', [userId,tenantId]);
     return rows[0] ?? null;
   }
+  async createOrganization(org) {
+    await this.pool.query(
+      'INSERT INTO afx_organizations(id,tenant_id,parent_organization_id,kind,legal_entity_ref,status) VALUES($1,$2,$3,$4,$5,$6)',
+      [org.id,org.tenantId,org.parentOrganizationId ?? null,org.kind,org.legalEntityRef ?? null,org.status]
+    );
+  }
+  async findOrganization(id, tenantId) {
+    const { rows } = await this.pool.query(
+      'SELECT id,tenant_id AS "tenantId",parent_organization_id AS "parentOrganizationId",kind,legal_entity_ref AS "legalEntityRef",status FROM afx_organizations WHERE id=$1 AND tenant_id=$2',
+      [id,tenantId]
+    );
+    return rows[0] ?? null;
+  }
+  async createOrganizationMembership(m) {
+    await this.pool.query(
+      'INSERT INTO afx_organization_memberships(id,user_id,tenant_id,organization_id,roles,status) VALUES($1,$2,$3,$4,$5,$6)',
+      [m.id,m.userId,m.tenantId,m.organizationId,JSON.stringify(m.roles),m.status]
+    );
+  }
+  async findOrganizationMembership(userId, tenantId, organizationId) {
+    const { rows } = await this.pool.query(
+      'SELECT id,user_id AS "userId",tenant_id AS "tenantId",organization_id AS "organizationId",roles,status FROM afx_organization_memberships WHERE user_id=$1 AND tenant_id=$2 AND organization_id=$3',
+      [userId,tenantId,organizationId]
+    );
+    return rows[0] ?? null;
+  }
+  async updateOrganizationStatus({ id, tenantId, status }) {
+    if (!['active','disabled'].includes(status)) throw new Error('invalid_organization_status');
+    const { rowCount } = await this.pool.query('UPDATE afx_organizations SET status=$1 WHERE id=$2 AND tenant_id=$3', [status,id,tenantId]);
+    if (rowCount !== 1) throw new Error('organization_not_found');
+  }
+  async updateOrganizationMembershipStatus({ membershipId, tenantId, status }) {
+    if (!['active','disabled'].includes(status)) throw new Error('invalid_organization_membership_status');
+    const { rowCount } = await this.pool.query('UPDATE afx_organization_memberships SET status=$1 WHERE id=$2 AND tenant_id=$3', [status,membershipId,tenantId]);
+    if (rowCount !== 1) throw new Error('organization_membership_not_found');
+  }
+
+  async grantOrganizationBranch({ membershipId, tenantId, branchId }) {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const m = await client.query('SELECT organization_id AS "organizationId" FROM afx_organization_memberships WHERE id=$1 AND tenant_id=$2 AND status=$3 FOR UPDATE', [membershipId,tenantId,'active']);
+      const b = await client.query('SELECT parent_organization_id AS "parentOrganizationId",kind,status FROM afx_organizations WHERE id=$1 AND tenant_id=$2 FOR UPDATE', [branchId,tenantId]);
+      if (!m.rows[0] || !b.rows[0] || b.rows[0].kind !== 'branch' || b.rows[0].status !== 'active' || b.rows[0].parentOrganizationId !== m.rows[0].organizationId) throw new Error('invalid_organization_branch_scope');
+      await client.query('INSERT INTO afx_organization_membership_branches(membership_id,tenant_id,branch_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [membershipId,tenantId,branchId]);
+      await client.query('COMMIT');
+    } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+  }
+  async listOrganizationBranchIds(membershipId, tenantId) {
+    const { rows } = await this.pool.query(
+      "SELECT b.branch_id AS id FROM afx_organization_membership_branches b JOIN afx_organizations o ON o.id=b.branch_id AND o.tenant_id=b.tenant_id WHERE b.membership_id=$1 AND b.tenant_id=$2 AND o.status='active' ORDER BY b.branch_id",
+      [membershipId,tenantId]
+    );
+    return rows.map(row => row.id);
+  }
+
   async grantRolePermission(role, permission) {
     await this.pool.query('INSERT INTO afx_role_permissions(role,permission) VALUES($1,$2) ON CONFLICT DO NOTHING', [role,permission]);
   }
@@ -94,10 +187,10 @@ export class PostgresAfxCoreRepository extends AfxCoreRepository {
     return rowCount === 1;
   }
   async createSession(s) {
-    await this.pool.query('INSERT INTO afx_sessions(id,user_id,tenant_id,family_id,access_digest,access_expires_at,revoked) VALUES($1,$2,$3,$4,$5,to_timestamp($6/1000.0),$7)', [s.id,s.userId,s.tenantId,s.familyId,s.accessDigest,s.accessExpiresAt,s.revoked]);
+    await this.pool.query('INSERT INTO afx_sessions(id,user_id,tenant_id,family_id,access_digest,access_expires_at,revoked,organization_id,organization_membership_id) VALUES($1,$2,$3,$4,$5,to_timestamp($6/1000.0),$7,$8,$9)', [s.id,s.userId,s.tenantId,s.familyId,s.accessDigest,s.accessExpiresAt,s.revoked,s.organizationId ?? null,s.organizationMembershipId ?? null]);
   }
   async findSessionByAccessDigest(digest) {
-    const { rows } = await this.pool.query('SELECT id,user_id AS "userId",tenant_id AS "tenantId",family_id AS "familyId",access_digest AS "accessDigest",EXTRACT(EPOCH FROM access_expires_at)*1000 AS "accessExpiresAt",revoked FROM afx_sessions WHERE access_digest=$1', [digest]);
+    const { rows } = await this.pool.query('SELECT id,user_id AS "userId",tenant_id AS "tenantId",family_id AS "familyId",access_digest AS "accessDigest",EXTRACT(EPOCH FROM access_expires_at)*1000 AS "accessExpiresAt",revoked,organization_id AS "organizationId",organization_membership_id AS "organizationMembershipId" FROM afx_sessions WHERE access_digest=$1', [digest]);
     return rows[0] ? {...rows[0], accessExpiresAt:Number(rows[0].accessExpiresAt)} : null;
   }
   async createRefreshFamily(f) {

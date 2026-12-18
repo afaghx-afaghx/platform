@@ -26,6 +26,9 @@ This package establishes the framework-independent security contracts and refere
 
 - Stable `UserId` and `TenantId` value objects.
 - Explicit tenant membership model.
+- Canonical organization lifecycle and user-to-organization membership model, separate from tenant membership.
+- Explicit child-branch scope grants; organization-effective roles are distinct from tenant roles.
+- Immutable SecurityContext v2 carries only server-verified organization, membership, role and branch scope.
 - No business-domain ownership of identity.
 
 ### Credentials

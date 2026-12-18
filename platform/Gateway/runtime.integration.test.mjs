@@ -43,6 +43,15 @@ test('canonical runtime Gateway -> PersistentAfxCore -> PostgreSQL enforces auth
   const user = await core.createUser({ email, password });
   await core.addMembership({ userId: user.id, tenantId: 'tenant-a', roles: ['agent-admin'] });
   await core.addMembership({ userId: user.id, tenantId: 'tenant-b', roles: ['agent-admin'] });
+  const sellerA = `runtime-seller-a-${Date.now()}`;
+  const sellerB = `runtime-seller-b-${Date.now()}`;
+  const sellerBranch = `runtime-branch-a-${Date.now()}`;
+  await core.createOrganization({ id: sellerA, tenantId: 'tenant-a', kind: 'seller', legalEntityRef: 'legal-entity-a' });
+  await core.createOrganization({ id: sellerB, tenantId: 'tenant-a', kind: 'seller', legalEntityRef: 'legal-entity-b' });
+  await core.createOrganization({ id: sellerBranch, tenantId: 'tenant-a', kind: 'branch', parentOrganizationId: sellerA });
+  const sellerMembership = await core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: sellerA, roles: ['seller-admin'] });
+  await core.grantOrganizationBranch({ membershipId: sellerMembership.id, tenantId: 'tenant-a', branchId: sellerBranch });
+
   await core.grantRolePermission('agent-admin', 'agent.execute');
   await core.grantRolePermission('agent-admin', 'domain:product:read');
 
@@ -92,7 +101,46 @@ test('canonical runtime Gateway -> PersistentAfxCore -> PostgreSQL enforces auth
     assert.equal(context.status, 200);
     assert.equal(context.body.userId, user.id);
     assert.equal(context.body.tenantId, 'tenant-a');
-    assert.equal(context.body.version, 'AFX-SECURITY-CONTEXT-001');
+    assert.equal(context.body.version, 'AFX-SECURITY-CONTEXT-002');
+    assert.equal(context.body.organizationId, null);
+    assert.equal(context.body.organizationMembershipId, null);
+    assert.deepEqual(context.body.branchIds, []);
+
+
+    const sellerLogin = await request(base, '/v1/auth/login', {
+      method:'POST',
+      body:{ email, password, tenantId:'tenant-a', organizationId:sellerA }
+    });
+    assert.equal(sellerLogin.status, 200);
+    const sellerContext = await request(base, '/v1/auth/context', { token:sellerLogin.body.accessToken });
+    assert.equal(sellerContext.status, 200);
+    assert.equal(sellerContext.body.organizationId, sellerA);
+    assert.equal(sellerContext.body.organizationMembershipId, sellerMembership.id);
+    assert.deepEqual(sellerContext.body.roles, ['seller-admin']);
+    assert.deepEqual(sellerContext.body.tenantRoles, ['agent-admin']);
+    assert.deepEqual(sellerContext.body.branchIds, [sellerBranch]);
+    const organizationHeaderSpoof = await request(base, '/v1/auth/context', {
+      token:sellerLogin.body.accessToken,
+      headers:{ 'x-organization-id': sellerB }
+    });
+    assert.equal(organizationHeaderSpoof.status, 200);
+    assert.equal(organizationHeaderSpoof.body.organizationId, sellerA);
+    const crossOrganizationLogin = await request(base, '/v1/auth/login', {
+      method:'POST',
+      body:{ email, password, tenantId:'tenant-a', organizationId:sellerB }
+    });
+    assert.equal(crossOrganizationLogin.status, 403);
+    const sellerBMembership = await core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: sellerB, roles: ['seller-viewer'] });
+    const sellerBLogin = await request(base, '/v1/auth/login', {
+      method:'POST',
+      body:{ email, password, tenantId:'tenant-a', organizationId:sellerB }
+    });
+    assert.equal(sellerBLogin.status, 200);
+    const sellerBContext = await request(base, '/v1/auth/context', { token:sellerBLogin.body.accessToken });
+    assert.equal(sellerBContext.body.organizationId, sellerB);
+    assert.equal(sellerBContext.body.organizationMembershipId, sellerBMembership.id);
+    assert.deepEqual(sellerBContext.body.roles, ['seller-viewer']);
+
 
     const tenantOverride = await request(base, '/v1/auth/context', {
       token: login.body.accessToken,

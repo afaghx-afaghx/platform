@@ -27,9 +27,54 @@ export class PersistentAfxCore {
     return membership;
   }
 
+  async createOrganization({ id = `org_${randomToken()}`, tenantId, parentOrganizationId = null, kind = 'seller', legalEntityRef = null }) {
+    if (typeof tenantId !== 'string' || !tenantId || !['seller','branch'].includes(kind) || (legalEntityRef !== null && typeof legalEntityRef !== 'string')) throw new Error('invalid_organization');
+    if (kind === 'seller' && parentOrganizationId !== null) throw new Error('invalid_organization_hierarchy');
+    if (kind === 'branch') {
+      if (!parentOrganizationId) throw new Error('invalid_organization_hierarchy');
+      const parent = await this.repository.findOrganization(parentOrganizationId, tenantId);
+      if (!parent || parent.kind !== 'seller' || parent.status !== 'active') throw new Error('invalid_organization_parent');
+    }
+    const organization = { id, tenantId, parentOrganizationId, kind, legalEntityRef, status: 'active' };
+    await this.repository.createOrganization(organization);
+    await this.audit({ type: 'identity.organization.created', organizationId: id, tenantId, kind });
+    return organization;
+  }
+
+  async addOrganizationMembership({ userId, tenantId, organizationId, roles = [] }) {
+    if (!userId || !tenantId || !organizationId || !Array.isArray(roles) || roles.some(role => typeof role !== 'string' || !role)) throw new Error('invalid_organization_membership');
+    const tenantMembership = await this.repository.findMembership(userId, tenantId);
+    const organization = await this.repository.findOrganization(organizationId, tenantId);
+    if (!tenantMembership || tenantMembership.status !== 'active' || !organization || organization.kind !== 'seller' || organization.status !== 'active') {
+      throw new Error('organization_membership_denied');
+    }
+    const membership = {
+      id: `omem_${randomToken()}`, userId, tenantId, organizationId,
+      roles: [...new Set(roles)], status: 'active'
+    };
+    await this.repository.createOrganizationMembership(membership);
+    await this.audit({ type: 'identity.organization_membership.created', userId, tenantId, organizationId, membershipId: membership.id });
+    return membership;
+  }
+
+  async setOrganizationStatus({ id, tenantId, status }) {
+    await this.repository.updateOrganizationStatus({ id, tenantId, status });
+    await this.audit({ type: 'identity.organization.status_changed', organizationId: id, tenantId, status });
+  }
+
+  async setOrganizationMembershipStatus({ membershipId, tenantId, status }) {
+    await this.repository.updateOrganizationMembershipStatus({ membershipId, tenantId, status });
+    await this.audit({ type: 'identity.organization_membership.status_changed', membershipId, tenantId, status });
+  }
+
+  async grantOrganizationBranch({ membershipId, tenantId, branchId }) {
+    await this.repository.grantOrganizationBranch({ membershipId, tenantId, branchId });
+    await this.audit({ type: 'identity.organization_branch.granted', membershipId, tenantId, branchId });
+  }
+
   async grantRolePermission(role, permission) { return this.repository.grantRolePermission(role, permission); }
 
-  async authenticatePassword({ email, password, tenantId }) {
+  async authenticatePassword({ email, password, tenantId, organizationId = null }) {
     const normalized = normalizeEmail(email);
     const user = await this.repository.findUserByEmail(normalized);
     if (!user || user.status !== 'active' || !verifyPassword(password, user.passwordHash)) {
@@ -38,15 +83,23 @@ export class PersistentAfxCore {
     }
     const membership = await this.repository.findMembership(user.id, tenantId);
     if (!membership || membership.status !== 'active') throw new Error('tenant_access_denied');
+    let organizationMembership = null;
+    if (organizationId !== null) {
+      organizationMembership = await this.repository.findOrganizationMembership(user.id, tenantId, organizationId);
+      const organization = await this.repository.findOrganization(organizationId, tenantId);
+      if (!organizationMembership || organizationMembership.status !== 'active' || !organization || organization.status !== 'active') {
+        throw new Error('organization_access_denied');
+      }
+    }
     const accessToken = randomToken();
     const refreshToken = randomToken();
     const sessionId = `ses_${randomToken()}`;
     const familyId = `rtf_${randomToken()}`;
     const now = this.clock();
-    await this.repository.createSession({ id: sessionId, userId: user.id, tenantId, familyId, revoked: false, accessDigest: tokenDigest(accessToken), accessExpiresAt: now + SECURITY_PARAMETERS.accessTokenTtlSeconds * 1000 });
+    await this.repository.createSession({ id: sessionId, userId: user.id, tenantId, familyId, revoked: false, organizationId, organizationMembershipId: organizationMembership?.id ?? null, accessDigest: tokenDigest(accessToken), accessExpiresAt: now + SECURITY_PARAMETERS.accessTokenTtlSeconds * 1000 });
     await this.repository.createRefreshFamily({ id: familyId, userId: user.id, tenantId, currentDigest: tokenDigest(refreshToken), expiresAt: now + SECURITY_PARAMETERS.refreshTokenTtlSeconds * 1000, revoked: false });
     await this.repository.createRefreshToken({ digest: tokenDigest(refreshToken), familyId, used: false });
-    await this.audit({ type: 'auth.login.succeeded', userId: user.id, tenantId, sessionId });
+    await this.audit({ type: 'auth.login.succeeded', userId: user.id, tenantId, sessionId, organizationId, organizationMembershipId: organizationMembership?.id ?? null });
     return { accessToken, refreshToken, tokenType: 'Bearer', expiresIn: SECURITY_PARAMETERS.accessTokenTtlSeconds, sessionId };
   }
 
@@ -58,7 +111,22 @@ export class PersistentAfxCore {
     const user = await this.repository.findUserById(session.userId);
     const membership = await this.repository.findMembership(session.userId, session.tenantId);
     if (!user || user.status !== 'active' || !membership || membership.status !== 'active') throw new Error('unauthorized');
-    return { userId: session.userId, tenantId: session.tenantId, sessionId: session.id, roles: membership.roles };
+    let organizationMembership = null;
+    let branchIds = [];
+    if (session.organizationId) {
+      organizationMembership = await this.repository.findOrganizationMembership(session.userId, session.tenantId, session.organizationId);
+      const organization = await this.repository.findOrganization(session.organizationId, session.tenantId);
+      if (!organizationMembership || organizationMembership.status !== 'active' ||
+          organizationMembership.id !== session.organizationMembershipId || !organization || organization.status !== 'active') {
+        throw new Error('unauthorized');
+      }
+      branchIds = await this.repository.listOrganizationBranchIds(organizationMembership.id, session.tenantId);
+    }
+    return {
+      userId: session.userId, tenantId: session.tenantId, sessionId: session.id,
+      roles: organizationMembership?.roles ?? membership.roles, tenantRoles: membership.roles, organizationId: session.organizationId ?? null,
+      organizationMembershipId: organizationMembership?.id ?? null, branchIds
+    };
   }
 
   async refresh(refreshToken) {
@@ -85,11 +153,19 @@ export class PersistentAfxCore {
     await this.audit({ type: 'auth.session.revoked', sessionId });
   }
 
-  async authorize(context, permission, resourceTenantId) {
+  async authorize(context, permission, resourceTenantId, resourceOrganizationId = null, resourceBranchId = null) {
     if (!context?.userId || !context?.tenantId || context.tenantId !== resourceTenantId) return false;
-    const membership = await this.repository.findMembership(context.userId, context.tenantId);
-    if (!membership || membership.status !== 'active') return false;
-    for (const role of membership.roles) if (await this.repository.hasRolePermission(role, permission)) return true;
+    const tenantMembership = await this.repository.findMembership(context.userId, context.tenantId);
+    if (!tenantMembership || tenantMembership.status !== 'active') return false;
+    let roles = tenantMembership.roles;
+    if (resourceOrganizationId !== null) {
+      if (context.organizationId !== resourceOrganizationId || !context.organizationMembershipId) return false;
+      const organizationMembership = await this.repository.findOrganizationMembership(context.userId, context.tenantId, resourceOrganizationId);
+      if (!organizationMembership || organizationMembership.status !== 'active' || organizationMembership.id !== context.organizationMembershipId) return false;
+      roles = organizationMembership.roles;
+    }
+    if (resourceBranchId !== null && !context.branchIds?.includes(resourceBranchId)) return false;
+    for (const role of roles) if (await this.repository.hasRolePermission(role, permission)) return true;
     return false;
   }
 }

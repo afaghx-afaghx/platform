@@ -93,7 +93,8 @@ export function createSecurityBoundary({
         securityContext.userId,
         securityContext.tenantId,
         permission,
-        resourceState
+        resourceState,
+        securityContext
       );
       return allowed
         ? { ok: true }

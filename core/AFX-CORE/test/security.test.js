@@ -86,3 +86,68 @@ test('audit events contain identifiers but never credentials', () => {
   assert.equal(serialized.includes(tokens.accessToken), false);
   assert.equal(serialized.includes(tokens.refreshToken), false);
 });
+
+
+test('organization scope isolates two seller organizations inside one tenant', () => {
+  const events = [];
+  const core = new AfxCore({ audit: event => events.push(event) });
+  const user = core.createUser({ email: 'seller@example.com', password: 'Correct Horse Battery Staple!' });
+  core.addMembership({ userId: user.id, tenantId: 'tenant-a', roles: [] });
+  core.createOrganization({ id: 'seller-a', tenantId: 'tenant-a', kind: 'seller' });
+  core.createOrganization({ id: 'seller-b', tenantId: 'tenant-a', kind: 'seller' });
+  const memberA = core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-a', roles: ['seller-admin'] });
+  core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-b', roles: ['seller-viewer'] });
+  core.grantRolePermission('seller-admin', 'seller.product.write');
+  const tokens = core.authenticatePassword({ email: 'seller@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-a' });
+  const context = core.authenticateAccessToken(tokens.accessToken);
+  assert.equal(context.organizationId, 'seller-a');
+  assert.equal(context.organizationMembershipId, memberA.id);
+  assert.deepEqual(context.roles, ['seller-admin']);
+  assert.deepEqual(context.tenantRoles, []);
+  assert.equal(core.authorize(context, 'seller.product.write', 'tenant-a', 'seller-a'), true);
+  assert.equal(core.authorize(context, 'seller.product.write', 'tenant-a', 'seller-b'), false);
+  const tokensB = core.authenticatePassword({ email: 'seller@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-b' });
+  assert.equal(core.authenticateAccessToken(tokensB.accessToken).organizationId, 'seller-b');
+  assert.equal(core.authorize(context, 'seller.product.write', 'tenant-b', 'seller-a'), false);
+});
+
+test('organization branch scope is explicit and tenant-bound', () => {
+  const core = new AfxCore();
+  const user = core.createUser({ email: 'branch@example.com', password: 'Correct Horse Battery Staple!' });
+  core.addMembership({ userId: user.id, tenantId: 'tenant-a' });
+  core.createOrganization({ id: 'seller-root', tenantId: 'tenant-a', kind: 'seller' });
+  core.createOrganization({ id: 'branch-a', tenantId: 'tenant-a', kind: 'branch', parentOrganizationId: 'seller-root' });
+  core.createOrganization({ id: 'branch-b', tenantId: 'tenant-a', kind: 'branch', parentOrganizationId: 'seller-root' });
+  const membership = core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-root', roles: ['branch-user'] });
+  core.grantRolePermission('branch-user', 'branch.read');
+  core.grantOrganizationBranch({ membershipId: membership.id, tenantId: 'tenant-a', branchId: 'branch-a' });
+  assert.throws(() => core.grantOrganizationBranch({ membershipId: membership.id, tenantId: 'tenant-a', branchId: 'branch-b-other-tenant' }), /invalid_organization_branch_scope/);
+  const tokens = core.authenticatePassword({ email: 'branch@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-root' });
+  const context = core.authenticateAccessToken(tokens.accessToken);
+  assert.deepEqual(context.branchIds, ['branch-a']);
+  assert.equal(core.authorize(context, 'branch.read', 'tenant-a', 'seller-root', 'branch-a'), true);
+  assert.equal(core.authorize(context, 'branch.read', 'tenant-a', 'seller-root', 'branch-b'), false);
+});
+
+
+test('disabled organization membership invalidates an existing organization-scoped session', () => {
+  const core = new AfxCore();
+  const user = core.createUser({ email: 'disabled-org@example.com', password: 'Correct Horse Battery Staple!' });
+  core.addMembership({ userId: user.id, tenantId: 'tenant-a' });
+  core.createOrganization({ id: 'seller-disabled', tenantId: 'tenant-a', kind: 'seller' });
+  const membership = core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-disabled', roles: ['seller-admin'] });
+  const tokens = core.authenticatePassword({ email: 'disabled-org@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-disabled' });
+  core.setOrganizationMembershipStatus({ membershipId: membership.id, tenantId: 'tenant-a', status: 'disabled' });
+  assert.throws(() => core.authenticateAccessToken(tokens.accessToken), /unauthorized/);
+});
+
+test('disabled organization invalidates all organization-scoped sessions', () => {
+  const core = new AfxCore();
+  const user = core.createUser({ email: 'disabled-seller@example.com', password: 'Correct Horse Battery Staple!' });
+  core.addMembership({ userId: user.id, tenantId: 'tenant-a' });
+  core.createOrganization({ id: 'seller-inactive', tenantId: 'tenant-a', kind: 'seller' });
+  core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-inactive', roles: ['seller-admin'] });
+  const tokens = core.authenticatePassword({ email: 'disabled-seller@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-inactive' });
+  core.setOrganizationStatus({ id: 'seller-inactive', tenantId: 'tenant-a', status: 'disabled' });
+  assert.throws(() => core.authenticateAccessToken(tokens.accessToken), /unauthorized/);
+});
