@@ -13,7 +13,7 @@
 
 1. Browser experience never connects to Core, Domain or PostgreSQL directly.
 2. Gateway authenticates the access token and constructs the immutable SecurityContext. Domain handlers receive SecurityContext, never a raw browser token.
-3. Tenant, seller organization, membership, role and permission scope are derived server-side. Ignore and audit any client-supplied `tenantId`, `sellerId`, `organizationId`, or role claims.
+3. Tenant, seller organization, membership, role and permission scope are derived server-side. Login may accept a tenant/organization selector, but AFX-CORE must resolve an active tenant membership and active organization membership before issuing a scoped session. The selector is never authority. Ignore client-supplied seller IDs, organization IDs, tenant headers/query parameters, role claims and permission claims on subsequent protected requests.
 4. Every product, offer and promotion read/write verifies resource ownership against the SecurityContext and the owning domain.
 5. Product owns catalog identity/content/media. Offer owns commercial availability and price. Inventory owns stock. Order owns order state. Marketing Promotion owns paid placement and campaign attribution. No cross-domain table ownership.
 6. All mutation commands require request validation, authorization, idempotency where retryable, audit events and concurrency control.
@@ -22,14 +22,15 @@
 
 ## 1.1 Current implementation blocker — seller organization scope
 
-The current AFX-CORE membership model is tenant-scoped and the current immutable SecurityContext does not contain a canonical seller-organization membership scope. Therefore, tenant-only product CRUD is **not safe** where multiple seller organizations can exist within one tenant.
+The default-branch implementation remains tenant-scoped. The current PR candidate adds an Organization / Membership persistence model and immutable organization-scoped SecurityContext v2, but it is **not merged, independently reviewed, or production-proven**.
 
-- Do not implement or expose seller product list/create/update/publish routes using tenantId alone.
-- Do not accept client-supplied sellerId or organizationId as an authorization source.
-- Establish authoritative Organization / SellerOrganization membership and scoped SecurityContext first.
-- Track prerequisite in GitHub Issue [#309](https://github.com/afaghx-afaghx/platform/issues/309).
+- Login may submit organizationId only as a requested context selector. AFX-CORE verifies that the authenticated user has an active membership in that organization under the selected tenant before creating the session.
+- The active organization, membership identity, effective organization roles and explicit branch grants are resolved from Core persistence on every access-token authentication. They are never accepted from headers, query parameters, or protected-request bodies.
+- Disabled organization or membership state invalidates an existing organization-scoped access token on its next authentication.
+- Organization-scoped authorization uses organization membership roles, not tenant roles. Branch authorization requires an explicit active branch grant.
+- No seller product list/create/update/publish route is enabled by this work. Those routes remain blocked until the candidate model passes exact-SHA PostgreSQL and Gateway tests, review, and approval.
 
-This is a blocking dependency for sections 2 and 8. The proposed API shapes remain design-only until Issue #309 is reviewed, implemented, migrated, and proven with cross-organization isolation tests.
+Track the implementation and acceptance evidence in GitHub Issue [#309](https://github.com/afaghx-afaghx/platform/issues/309). This API contract remains design-only.
 
 ## 2. Product workspace API proposal
 
@@ -166,3 +167,18 @@ Audit records must identify actor from SecurityContext, tenant from server autho
 8. Independent architecture/security review, exact-head CI and evidence are recorded.
 
 **Current status:** steps 1–8 are not claimed complete by this draft. No route in this document is represented as live. This proposal authorizes no merge, production deployment, payment collection, database migration or provider activation.
+
+
+## 9. Candidate organization scope contract (PR #308; pending review)
+
+The candidate SecurityContext v2 includes:
+- tenantId: authenticated tenant membership scope.
+- organizationId: selected, server-verified organization or null.
+- organizationMembershipId: exact active membership record or null.
+- roles: effective roles in the selected organization (tenant roles when no organization is selected).
+- tenantRoles: separate tenant membership roles.
+- branchIds: immutable, explicitly granted active branch IDs.
+
+The persistence candidate models seller organizations and child branches, organization memberships, explicit branch grants, lifecycle status, legal-entity references, tenant-bound foreign keys and indexes. Existing tenant memberships remain intact. Session organization columns are added idempotently for existing PostgreSQL installations.
+
+This is candidate implementation evidence, not a production migration approval. Before activating seller CRUD, reviewers must verify migration behavior on an existing schema, PostgreSQL integration tests, cross-tenant/cross-organization denial, membership/organization disablement, branch grants, role separation, audit behavior and exact-SHA CI.
