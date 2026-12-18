@@ -51,7 +51,8 @@ CREATE TABLE IF NOT EXISTS afx_organization_memberships (
  organization_id TEXT NOT NULL, roles JSONB NOT NULL DEFAULT '[]'::jsonb,
  status TEXT NOT NULL CHECK (status IN ('active','disabled')), created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
  UNIQUE(user_id,organization_id), UNIQUE(id,tenant_id),
- FOREIGN KEY(organization_id,tenant_id) REFERENCES afx_organizations(id,tenant_id)
+ FOREIGN KEY(organization_id,tenant_id) REFERENCES afx_organizations(id,tenant_id),
+ FOREIGN KEY(user_id,tenant_id) REFERENCES afx_memberships(user_id,tenant_id)
 );
 CREATE INDEX IF NOT EXISTS afx_org_memberships_user_tenant_idx ON afx_organization_memberships(user_id,tenant_id,status);
 CREATE TABLE IF NOT EXISTS afx_organization_membership_branches (
