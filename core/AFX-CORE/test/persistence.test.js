@@ -68,3 +68,33 @@ test('concurrent refresh allows exactly one winner', { skip: !databaseUrl }, asy
     await pool.end();
   }
 });
+
+
+test('persistent organization memberships isolate sellers and explicit branch scopes', { skip: !databaseUrl }, async () => {
+  const pool = new Pool({ connectionString: databaseUrl, max: 10 });
+  try {
+    const core = await createTestCore(pool);
+    const email = `org-scope-${Date.now()}@example.com`;
+    const user = await core.createUser({ email, password: 'Correct Horse Battery Staple!' });
+    await core.addMembership({ userId: user.id, tenantId: 'org-tenant-a', roles: [] });
+    await core.createOrganization({ id: `seller-a-${Date.now()}`, tenantId: 'org-tenant-a', kind: 'seller' });
+    const sellerA = `seller-a-${Date.now()}`;
+    const sellerB = `seller-b-${Date.now()}`;
+    await core.createOrganization({ id: sellerA, tenantId: 'org-tenant-a', kind: 'seller' });
+    await core.createOrganization({ id: sellerB, tenantId: 'org-tenant-a', kind: 'seller' });
+    const branchA = `branch-a-${Date.now()}`;
+    await core.createOrganization({ id: branchA, tenantId: 'org-tenant-a', kind: 'branch', parentOrganizationId: sellerA });
+    const membership = await core.addOrganizationMembership({ userId: user.id, tenantId: 'org-tenant-a', organizationId: sellerA, roles: ['seller-admin'] });
+    await core.grantOrganizationBranch({ membershipId: membership.id, tenantId: 'org-tenant-a', branchId: branchA });
+    await core.grantRolePermission('seller-admin', 'seller.product.write');
+    const tokens = await core.authenticatePassword({ email, password: 'Correct Horse Battery Staple!', tenantId: 'org-tenant-a', organizationId: sellerA });
+    const context = await core.authenticateAccessToken(tokens.accessToken);
+    assert.equal(context.organizationId, sellerA);
+    assert.equal(context.organizationMembershipId, membership.id);
+    assert.deepEqual(context.branchIds, [branchA]);
+    assert.equal(await core.authorize(context, 'seller.product.write', 'org-tenant-a', sellerA), true);
+    assert.equal(await core.authorize(context, 'seller.product.write', 'org-tenant-a', sellerB), false);
+  } finally {
+    await pool.end();
+  }
+});
