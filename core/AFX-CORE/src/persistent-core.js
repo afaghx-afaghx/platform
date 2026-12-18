@@ -28,7 +28,7 @@ export class PersistentAfxCore {
   }
 
   async createOrganization({ id = `org_${randomToken()}`, tenantId, parentOrganizationId = null, kind = 'seller', legalEntityRef = null }) {
-    if (!tenantId || !['seller','branch'].includes(kind)) throw new Error('invalid_organization');
+    if (typeof tenantId !== 'string' || !tenantId || !['seller','branch'].includes(kind) || (legalEntityRef !== null && typeof legalEntityRef !== 'string')) throw new Error('invalid_organization');
     if (kind === 'seller' && parentOrganizationId !== null) throw new Error('invalid_organization_hierarchy');
     if (kind === 'branch') {
       if (!parentOrganizationId) throw new Error('invalid_organization_hierarchy');
@@ -42,10 +42,10 @@ export class PersistentAfxCore {
   }
 
   async addOrganizationMembership({ userId, tenantId, organizationId, roles = [] }) {
-    if (!userId || !tenantId || !organizationId || !Array.isArray(roles)) throw new Error('invalid_organization_membership');
+    if (!userId || !tenantId || !organizationId || !Array.isArray(roles) || roles.some(role => typeof role !== 'string' || !role)) throw new Error('invalid_organization_membership');
     const tenantMembership = await this.repository.findMembership(userId, tenantId);
     const organization = await this.repository.findOrganization(organizationId, tenantId);
-    if (!tenantMembership || tenantMembership.status !== 'active' || !organization || organization.status !== 'active') {
+    if (!tenantMembership || tenantMembership.status !== 'active' || !organization || organization.kind !== 'seller' || organization.status !== 'active') {
       throw new Error('organization_membership_denied');
     }
     const membership = {
