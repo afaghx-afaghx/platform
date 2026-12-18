@@ -77,7 +77,6 @@ test('persistent organization memberships isolate sellers and explicit branch sc
     const email = `org-scope-${Date.now()}@example.com`;
     const user = await core.createUser({ email, password: 'Correct Horse Battery Staple!' });
     await core.addMembership({ userId: user.id, tenantId: 'org-tenant-a', roles: [] });
-    await core.createOrganization({ id: `seller-a-${Date.now()}`, tenantId: 'org-tenant-a', kind: 'seller' });
     const sellerA = `seller-a-${Date.now()}`;
     const sellerB = `seller-b-${Date.now()}`;
     await core.createOrganization({ id: sellerA, tenantId: 'org-tenant-a', kind: 'seller' });
