@@ -146,7 +146,7 @@ export class AfxCore {
       }
       return {
         userId: session.userId, tenantId: session.tenantId, sessionId: session.id,
-        roles: membership.roles, organizationId: session.organizationId ?? null,
+        roles: organizationMembership?.roles ?? membership.roles, tenantRoles: membership.roles, organizationId: session.organizationId ?? null,
         organizationMembershipId: organizationMembership?.id ?? null, branchIds
       };
     }
