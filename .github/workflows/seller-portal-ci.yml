@@ -1,0 +1,28 @@
+name: Seller Portal CI
+
+on:
+  pull_request:
+    paths:
+      - 'experience/seller/**'
+      - '.github/workflows/seller-portal-ci.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'experience/seller/**'
+      - '.github/workflows/seller-portal-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  seller-portal-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run seller portal regression tests
+        working-directory: experience/seller
+        run: npm test
