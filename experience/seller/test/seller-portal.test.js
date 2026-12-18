@@ -50,3 +50,37 @@ test('security headers are configured for the standalone static experience', asy
   assert.match(headers, /frame-ancestors 'none'/);
   assert.match(headers, /connect-src 'self' https:\/\/api\.afaghx\.com/);
 });
+
+
+test('v1.1 exposes five distinct promotion tiers without treating them as customer ratings', () => {
+  for (let level = 1; level <= 5; level++) {
+    assert.match(html, new RegExp('data-promotion-level="' + level + '"'));
+  }
+  assert.match(html, /مستقل از امتیاز رضایت/);
+  assert.match(html, /پیش‌نمایش محلی · بدون خرید/);
+  assert.match(html, /تعرفه، مدت اعتبار/);
+});
+
+test('v1.1 promotion selector is local-only and does not fabricate performance', () => {
+  assert.match(js, /promotion/);
+  assert.match(html, /نمایش معتبر/);
+  assert.match(html, /<b>—<\/b>/);
+  assert.match(html, /این انتخاب ذخیره نمی‌شود/);
+});
+
+test('AI copilot is globally reachable but generation remains disabled until a server contract exists', () => {
+  assert.match(html, /data-open-ai-copilot/);
+  assert.match(html, /id="ai-copilot-panel"/);
+  assert.match(html, /تولید محتوا پس از اتصال سرویس فعال می‌شود/);
+  assert.match(html, /خروجی هوش مصنوعی در این نسخه تولید نمی‌شود/);
+  assert.match(js, /data-ai-prompt/);
+  assert.doesNotMatch(js, /fetch\s*\(/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage/);
+});
+
+test('v1.1 styles include responsive promotion and copilot layouts', () => {
+  const v11Css = await readFile(new URL('../public/seller-v1-1.css', import.meta.url), 'utf8');
+  assert.match(v11Css, /\.star-option/);
+  assert.match(v11Css, /\.ai-global-button/);
+  assert.match(v11Css, /@media\(max-width:560px\)/);
+});
