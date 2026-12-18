@@ -96,6 +96,7 @@ test('organization scope isolates two seller organizations inside one tenant', (
   core.createOrganization({ id: 'seller-a', tenantId: 'tenant-a', kind: 'seller' });
   core.createOrganization({ id: 'seller-b', tenantId: 'tenant-a', kind: 'seller' });
   const memberA = core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-a', roles: ['seller-admin'] });
+  core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-b', roles: ['seller-viewer'] });
   core.grantRolePermission('seller-admin', 'seller.product.write');
   const tokens = core.authenticatePassword({ email: 'seller@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-a' });
   const context = core.authenticateAccessToken(tokens.accessToken);
@@ -105,6 +106,8 @@ test('organization scope isolates two seller organizations inside one tenant', (
   assert.deepEqual(context.tenantRoles, []);
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-a', 'seller-a'), true);
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-a', 'seller-b'), false);
+  const tokensB = core.authenticatePassword({ email: 'seller@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-b' });
+  assert.equal(core.authenticateAccessToken(tokensB.accessToken).organizationId, 'seller-b');
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-b', 'seller-a'), false);
 });
 
