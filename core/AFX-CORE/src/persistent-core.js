@@ -145,11 +145,17 @@ export class PersistentAfxCore {
 
   async authorize(context, permission, resourceTenantId, resourceOrganizationId = null, resourceBranchId = null) {
     if (!context?.userId || !context?.tenantId || context.tenantId !== resourceTenantId) return false;
-    if (resourceOrganizationId !== null && context.organizationId !== resourceOrganizationId) return false;
+    const tenantMembership = await this.repository.findMembership(context.userId, context.tenantId);
+    if (!tenantMembership || tenantMembership.status !== 'active') return false;
+    let roles = tenantMembership.roles;
+    if (resourceOrganizationId !== null) {
+      if (context.organizationId !== resourceOrganizationId || !context.organizationMembershipId) return false;
+      const organizationMembership = await this.repository.findOrganizationMembership(context.userId, context.tenantId, resourceOrganizationId);
+      if (!organizationMembership || organizationMembership.status !== 'active' || organizationMembership.id !== context.organizationMembershipId) return false;
+      roles = organizationMembership.roles;
+    }
     if (resourceBranchId !== null && !context.branchIds?.includes(resourceBranchId)) return false;
-    const membership = await this.repository.findMembership(context.userId, context.tenantId);
-    if (!membership || membership.status !== 'active') return false;
-    for (const role of membership.roles) if (await this.repository.hasRolePermission(role, permission)) return true;
+    for (const role of roles) if (await this.repository.hasRolePermission(role, permission)) return true;
     return false;
   }
 }
