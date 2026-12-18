@@ -7,7 +7,9 @@
   <meta name="description" content="میزکار فروشندگان AFAGHX؛ مدیریت فروشگاه و عملیات تجاری با دسترسی کنترل‌شده.">
   <title>میزکار فروشندگان | AFAGHX</title>
   <link rel="stylesheet" href="./seller.css">
+  <link rel="stylesheet" href="./seller-v1-1.css">
   <script src="./seller.js" defer></script>
+  <script src="./seller-v1-1.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -42,13 +44,13 @@
           <a href="#g02-13" data-module="g02-13">پشتیبانی و درخواست‌های خدماتی</a>
         </div>
         <p class="nav-caption">عملیات تجاری</p>
-        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>▦</span> محصولات و موجودی <small>در نقشه راه</small></a>
-        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>⇄</span> فروش و سفارش‌ها <small>در نقشه راه</small></a>
-        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>◎</span> درخواست‌های خرید و CRM <small>در نقشه راه</small></a>
-        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>✉</span> پیام‌ها و ارتباطات <small>در نقشه راه</small></a>
-        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>⌁</span> عملیات و لجستیک <small>در نقشه راه</small></a>
-        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>✦</span> بازاریابی و تبلیغات <small>در نقشه راه</small></a>
-        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>◫</span> امور مالی و تسویه‌حساب <small>در نقشه راه</small></a>
+        <a class="nav-link" href="#product-promotion"><span>▦</span> محصولات و موجودی <small>رتبه تبلیغاتی</small></a>
+        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>⇄</span> فروش و سفارش‌ها <small>در انتظار قرارداد API</small></a>
+        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>◎</span> درخواست‌های خرید و RFQ <small>در انتظار قرارداد API</small></a>
+        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>✉</span> مشتریان و ارتباطات <small>در انتظار قرارداد API</small></a>
+        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>⌁</span> عملیات و لجستیک <small>در انتظار قرارداد API</small></a>
+        <a class="nav-link" href="#product-promotion"><span>✦</span> بازاریابی و تبلیغات <small>پیش‌نمایش رتبه محصول</small></a>
+        <a class="nav-link unavailable" href="#coming-soon" aria-disabled="true"><span>◫</span> گزارش‌ها و هوشمندی <small>در انتظار قرارداد داده</small></a>
       </nav>
       <div class="sidebar-footer">
         <span class="secure-mark">◆</span>
@@ -61,6 +63,7 @@
         <button class="mobile-menu" id="menu-toggle" type="button" aria-label="باز کردن منو" aria-expanded="false">☰</button>
         <div class="breadcrumb"><span>AFAGHX</span><i>/</i><b id="breadcrumb-current">میزکار فروشنده</b></div>
         <div class="top-actions">
+          <button class="ai-toggle" type="button" data-open-ai-copilot>✧ دستیار هوشمند</button>
           <span class="locale-label" aria-label="زبان رابط">FA · RTL</span>
           <span class="connection-pill" id="connection-pill" data-state="loading"><i></i><b>در حال بررسی اتصال</b></span>
           <span class="user-avatar" aria-hidden="true">ف</span>
@@ -106,6 +109,78 @@
           <a class="work-card" href="#overview"><span class="work-icon">⌂</span><span class="work-number">۱۰</span><b>نمای کلی و میانبرها</b><small>دسترسی سریع به فعالیت‌های روزانه</small></a>
         </section>
 
+        <section class="v11-section" id="product-promotion" aria-labelledby="promotion-title">
+          <div class="v11-heading">
+            <div><p class="eyebrow">PRODUCT PROMOTION · V1.1</p><h2 id="promotion-title">رتبه تبلیغاتی محصولات</h2><p>پنج سطح تبلیغاتی برای مدیریت اولویت معرفی کالا؛ مستقل از امتیاز رضایت و نظر مشتریان.</p></div>
+            <span class="v11-tag">پیش‌نمایش محلی · بدون خرید</span>
+          </div>
+          <div class="promotion-layout">
+            <div class="promotion-card">
+              <h3>انتخاب سطح تبلیغاتی</h3>
+              <p>یک سطح را انتخاب کنید تا پیش‌نمایش آن نمایش داده شود. این انتخاب ذخیره نمی‌شود و هیچ هزینه یا تغییری در رتبه واقعی محصول ایجاد نمی‌کند.</p>
+              <div class="star-options" role="group" aria-label="انتخاب رتبه تبلیغاتی محصول">
+                <button class="star-option" type="button" data-promotion-level="1" aria-pressed="false"><strong>★</strong><span>۱ · پایه</span></button>
+                <button class="star-option" type="button" data-promotion-level="2" aria-pressed="false"><strong>★★</strong><span>۲ · تقویت‌شده</span></button>
+                <button class="star-option" type="button" data-promotion-level="3" aria-pressed="false"><strong>★★★</strong><span>۳ · استاندارد</span></button>
+                <button class="star-option" type="button" data-promotion-level="4" aria-pressed="false"><strong>★★★★</strong><span>۴ · ویژه</span></button>
+                <button class="star-option" type="button" data-promotion-level="5" aria-pressed="false"><strong>★★★★★</strong><span>۵ · ممتاز</span></button>
+              </div>
+              <div class="promotion-level" id="promotion-level-label" aria-live="polite">هنوز سطحی انتخاب نشده است</div>
+              <p class="promotion-note">تعرفه، مدت اعتبار، شرایط نمایش، مالیات و نحوه پرداخت تا تصویب سیاست تجاری و اتصال سرویس تبلیغات اعلام نمی‌شوند.</p>
+            </div>
+            <aside class="promotion-summary">
+              <h3>شاخص‌های قابل گزارش</h3>
+              <p>پس از اتصال رویدادهای معتبر، عملکرد هر سطح با داده واقعی سنجیده می‌شود.</p>
+              <div class="promotion-kpis">
+                <div><b>—</b><span>نمایش معتبر</span></div>
+                <div><b>—</b><span>کلیک معتبر</span></div>
+                <div><b>—</b><span>نرخ کلیک (CTR)</span></div>
+                <div><b>—</b><span>نرخ تبدیل</span></div>
+              </div>
+              <p class="v11-footnote">رتبه تبلیغاتی تضمین‌کننده فروش یا جایگاه ثابت در جست‌وجو نیست. ترافیک نامعتبر باید از محاسبات جدا شود.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="v11-section ai-workspace ai-panel-hidden" id="ai-copilot-panel" aria-labelledby="ai-copilot-title" aria-hidden="true">
+          <div class="v11-heading">
+            <div><p class="eyebrow">AFAGHX AI BUSINESS COPILOT</p><h2 id="ai-copilot-title">دستیار هوشمند سراسری</h2><p>دسترسی مشترک از تمام ۹ گروه داشبورد؛ ابزار و زمینه پاسخ بر اساس صفحه و مجوز کاربر تعیین می‌شود.</p></div>
+            <button class="ai-toggle" id="ai-copilot-close" type="button">بستن پنل</button>
+          </div>
+          <div class="ai-workspace">
+            <div class="ai-main">
+              <form id="ai-copilot-form" class="ai-controls">
+                <label for="ai-content-type">نوع درخواست</label>
+                <select id="ai-content-type" name="contentType">
+                  <option value="product">تولید محتوای محصول</option>
+                  <option value="seo">عنوان و محتوای سئو</option>
+                  <option value="translation">ترجمه و بازنویسی</option>
+                  <option value="rfq">پاسخ به درخواست خرید و RFQ</option>
+                  <option value="customer">پاسخ به مشتری</option>
+                  <option value="marketing">متن کمپین و تبلیغات</option>
+                  <option value="analytics">تحلیل گزارش‌های مجاز</option>
+                  <option value="help">راهنمای بخش جاری داشبورد</option>
+                </select>
+                <label for="ai-content-prompt">توضیح درخواست و اطلاعات لازم</label>
+                <textarea id="ai-content-prompt" name="prompt" placeholder="برای مثال: برای این محصول عنوان حرفه‌ای و توضیحات چندزبانه تهیه کن..."></textarea>
+                <div class="ai-actions">
+                  <button class="ai-disabled" type="submit" disabled aria-disabled="true">تولید محتوا پس از اتصال سرویس فعال می‌شود</button>
+                  <span class="v11-footnote">هیچ متنی ارسال یا ذخیره نمی‌شود.</span>
+                </div>
+              </form>
+            </div>
+            <aside class="ai-suggestions" aria-label="نمونه درخواست‌ها">
+              <h3>شروع سریع</h3>
+              <button type="button" data-ai-prompt="برای محصول من عنوان، توضیحات کوتاه و بلند و ویژگی‌های فنی حرفه‌ای تهیه کن.">محتوای کامل محصول</button>
+              <button type="button" data-ai-prompt="متن محصول را برای موتورهای جست‌وجو بهینه کن و کلمات کلیدی مرتبط پیشنهاد بده.">بهینه‌سازی سئو</button>
+              <button type="button" data-ai-prompt="این متن را به زبان انتخابی ترجمه و با لحن تجاری بازنویسی کن.">ترجمه و بازنویسی</button>
+              <button type="button" data-ai-prompt="برای کمپین بازاریابی، چند نسخه متن متناسب با کانال انتشار پیشنهاد بده.">محتوای تبلیغاتی</button>
+            </aside>
+          </div>
+          <p class="ai-status" id="ai-copilot-status" role="status">وضعیت: رابط دستیار آماده است؛ سرویس مدل، بازیابی زمینه مجاز و قرارداد API هنوز متصل نشده‌اند. خروجی هوش مصنوعی در این نسخه تولید نمی‌شود.</p>
+          <p class="v11-footnote">خروجی آینده مدل صرفاً پیش‌نویس خواهد بود. انتشار محتوا، ارسال پیام، تغییر قیمت و عملیات حساس نیازمند مجوز مستقل و تأیید انسانی است.</p>
+        </section>
+
         <section class="section-heading group-heading" id="group-two">
           <div><p class="eyebrow">GROUP 02 · ORGANIZATION & SECURITY</p><h2>مدیریت فروشگاه، کاربران و امنیت حساب</h2></div>
           <span class="muted-tag">۱۳ زیرمنوی مصوب در سند نیازمندی‌ها</span>
@@ -134,5 +209,6 @@
       </main>
     </div>
   </div>
+  <button class="ai-global-button" type="button" data-open-ai-copilot><span>✧</span> دستیار هوشمند AFAGHX</button>
 </body>
 </html>
