@@ -130,6 +130,17 @@ test('canonical runtime Gateway -> PersistentAfxCore -> PostgreSQL enforces auth
       body:{ email, password, tenantId:'tenant-a', organizationId:sellerB }
     });
     assert.equal(crossOrganizationLogin.status, 403);
+    const sellerBMembership = await core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: sellerB, roles: ['seller-viewer'] });
+    const sellerBLogin = await request(base, '/v1/auth/login', {
+      method:'POST',
+      body:{ email, password, tenantId:'tenant-a', organizationId:sellerB }
+    });
+    assert.equal(sellerBLogin.status, 200);
+    const sellerBContext = await request(base, '/v1/auth/context', { token:sellerBLogin.body.accessToken });
+    assert.equal(sellerBContext.body.organizationId, sellerB);
+    assert.equal(sellerBContext.body.organizationMembershipId, sellerBMembership.id);
+    assert.deepEqual(sellerBContext.body.roles, ['seller-viewer']);
+
 
     const tenantOverride = await request(base, '/v1/auth/context', {
       token: login.body.accessToken,
