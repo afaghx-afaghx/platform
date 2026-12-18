@@ -79,7 +79,7 @@ test('AI copilot is globally reachable but generation remains disabled until a s
   assert.doesNotMatch(js, /localStorage|sessionStorage/);
 });
 
-test('v1.1 styles include responsive promotion and copilot layouts', () => {
+test('v1.1 styles include responsive promotion and copilot layouts', async () => {
   const v11Css = await readFile(new URL('../public/seller-v1-1.css', import.meta.url), 'utf8');
   assert.match(v11Css, /\.star-option/);
   assert.match(v11Css, /\.ai-global-button/);
