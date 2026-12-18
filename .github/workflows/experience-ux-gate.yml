@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - 'experience/web/**'
+      - 'experience/seller/**'
       - '.github/workflows/experience-ux-gate.yml'
 
 permissions:
@@ -27,3 +28,6 @@ jobs:
           node-version: 20
       - name: Run Experience UX regression tests
         run: npm test
+      - name: Run Seller Portal regression tests
+        run: npm test
+        working-directory: experience/seller
