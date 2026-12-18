@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const root = new URL('../public/', import.meta.url);
 const html = await readFile(new URL('index.html', root), 'utf8');
 const js = await readFile(new URL('seller.js', root), 'utf8');
+const v11js = await readFile(new URL('seller-v1-1.js', root), 'utf8');
 const css = await readFile(new URL('seller.css', root), 'utf8');
 
 test('seller portal has the canonical hostname and independent app identity', async () => {
@@ -35,7 +36,7 @@ test('authentication context uses the canonical API and browser credentials', ()
 });
 
 test('no browser token persistence is introduced', () => {
-  assert.doesNotMatch(js, /localStorage|sessionStorage/);
+  assert.doesNotMatch(v11js, /localStorage|sessionStorage/);
   assert.doesNotMatch(js, /Authorization\s*:/);
 });
 
@@ -62,7 +63,7 @@ test('v1.1 exposes five distinct promotion tiers without treating them as custom
 });
 
 test('v1.1 promotion selector is local-only and does not fabricate performance', () => {
-  assert.match(js, /promotion/);
+  assert.match(v11js, /promotion/);
   assert.match(html, /نمایش معتبر/);
   assert.match(html, /<b>—<\/b>/);
   assert.match(html, /این انتخاب ذخیره نمی‌شود/);
@@ -73,7 +74,7 @@ test('AI copilot is globally reachable but generation remains disabled until a s
   assert.match(html, /id="ai-copilot-panel"/);
   assert.match(html, /تولید محتوا پس از اتصال سرویس فعال می‌شود/);
   assert.match(html, /خروجی هوش مصنوعی در این نسخه تولید نمی‌شود/);
-  assert.match(js, /data-ai-prompt/);
+  assert.match(v11js, /data-ai-prompt/);
   assert.doesNotMatch(js, /fetch\s*\(/);
   assert.doesNotMatch(js, /localStorage|sessionStorage/);
 });
