@@ -10,6 +10,8 @@ export class AfxCoreRepository {
   async findOrganizationMembership() { throw new Error('not_implemented'); }
   async grantOrganizationBranch() { throw new Error('not_implemented'); }
   async listOrganizationBranchIds() { throw new Error('not_implemented'); }
+  async updateOrganizationStatus() { throw new Error('not_implemented'); }
+  async updateOrganizationMembershipStatus() { throw new Error('not_implemented'); }
   async grantRolePermission() { throw new Error('not_implemented'); }
   async hasRolePermission() { throw new Error('not_implemented'); }
   async createSession() { throw new Error('not_implemented'); }
@@ -77,6 +79,8 @@ CREATE TABLE IF NOT EXISTS afx_sessions (
   organization_id TEXT,
   organization_membership_id TEXT
 );
+ALTER TABLE afx_sessions ADD COLUMN IF NOT EXISTS organization_id TEXT;
+ALTER TABLE afx_sessions ADD COLUMN IF NOT EXISTS organization_membership_id TEXT;
 CREATE TABLE IF NOT EXISTS afx_refresh_families (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES afx_users(id),
@@ -145,6 +149,17 @@ export class PostgresAfxCoreRepository extends AfxCoreRepository {
     );
     return rows[0] ?? null;
   }
+  async updateOrganizationStatus({ id, tenantId, status }) {
+    if (!['active','disabled'].includes(status)) throw new Error('invalid_organization_status');
+    const { rowCount } = await this.pool.query('UPDATE afx_organizations SET status=$1 WHERE id=$2 AND tenant_id=$3', [status,id,tenantId]);
+    if (rowCount !== 1) throw new Error('organization_not_found');
+  }
+  async updateOrganizationMembershipStatus({ membershipId, tenantId, status }) {
+    if (!['active','disabled'].includes(status)) throw new Error('invalid_organization_membership_status');
+    const { rowCount } = await this.pool.query('UPDATE afx_organization_memberships SET status=$1 WHERE id=$2 AND tenant_id=$3', [status,membershipId,tenantId]);
+    if (rowCount !== 1) throw new Error('organization_membership_not_found');
+  }
+
   async grantOrganizationBranch({ membershipId, tenantId, branchId }) {
     const client = await this.pool.connect();
     try {
