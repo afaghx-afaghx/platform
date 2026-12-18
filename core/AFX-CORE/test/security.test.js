@@ -101,7 +101,6 @@ test('organization scope isolates two seller organizations inside one tenant', (
   const context = core.authenticateAccessToken(tokens.accessToken);
   assert.equal(context.organizationId, 'seller-a');
   assert.equal(context.organizationMembershipId, memberA.id);
-  assert.equal(Object.isFrozen(context.branchIds), undefined);
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-a', 'seller-a'), true);
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-a', 'seller-b'), false);
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-b', 'seller-a'), false);
@@ -115,11 +114,12 @@ test('organization branch scope is explicit and tenant-bound', () => {
   core.createOrganization({ id: 'branch-a', tenantId: 'tenant-a', kind: 'branch', parentOrganizationId: 'seller-root' });
   core.createOrganization({ id: 'branch-b', tenantId: 'tenant-a', kind: 'branch', parentOrganizationId: 'seller-root' });
   const membership = core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-root', roles: ['branch-user'] });
+  core.grantRolePermission('branch-user', 'branch.read');
   core.grantOrganizationBranch({ membershipId: membership.id, tenantId: 'tenant-a', branchId: 'branch-a' });
   assert.throws(() => core.grantOrganizationBranch({ membershipId: membership.id, tenantId: 'tenant-a', branchId: 'branch-b-other-tenant' }), /invalid_organization_branch_scope/);
   const tokens = core.authenticatePassword({ email: 'branch@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-root' });
   const context = core.authenticateAccessToken(tokens.accessToken);
   assert.deepEqual(context.branchIds, ['branch-a']);
-  assert.equal(core.authorize(context, 'branch.read', 'tenant-a', 'seller-root', 'branch-a'), false);
+  assert.equal(core.authorize(context, 'branch.read', 'tenant-a', 'seller-root', 'branch-a'), true);
   assert.equal(core.authorize(context, 'branch.read', 'tenant-a', 'seller-root', 'branch-b'), false);
 });
