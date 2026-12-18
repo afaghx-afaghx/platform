@@ -93,6 +93,9 @@ test('canonical runtime Gateway -> PersistentAfxCore -> PostgreSQL enforces auth
     assert.equal(context.body.userId, user.id);
     assert.equal(context.body.tenantId, 'tenant-a');
     assert.equal(context.body.version, 'AFX-SECURITY-CONTEXT-002');
+    assert.equal(context.body.organizationId, null);
+    assert.equal(context.body.organizationMembershipId, null);
+    assert.deepEqual(context.body.branchIds, []);
 
     const tenantOverride = await request(base, '/v1/auth/context', {
       token: login.body.accessToken,
