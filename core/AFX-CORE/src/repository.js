@@ -54,9 +54,6 @@ CREATE TABLE IF NOT EXISTS afx_organization_membership_branches (
  FOREIGN KEY(membership_id,tenant_id) REFERENCES afx_organization_memberships(id,tenant_id) ON DELETE CASCADE,
  FOREIGN KEY(branch_id,tenant_id) REFERENCES afx_organizations(id,tenant_id) ON DELETE CASCADE
 );
-ALTER TABLE afx_sessions ADD COLUMN IF NOT EXISTS organization_id TEXT;
-ALTER TABLE afx_sessions ADD COLUMN IF NOT EXISTS organization_membership_id TEXT;
-
 CREATE TABLE IF NOT EXISTS afx_role_permissions (
   role TEXT NOT NULL,
   permission TEXT NOT NULL,
@@ -69,7 +66,9 @@ CREATE TABLE IF NOT EXISTS afx_sessions (
   family_id TEXT NOT NULL,
   access_digest TEXT NOT NULL UNIQUE,
   access_expires_at TIMESTAMPTZ NOT NULL,
-  revoked BOOLEAN NOT NULL DEFAULT false
+  revoked BOOLEAN NOT NULL DEFAULT false,
+  organization_id TEXT,
+  organization_membership_id TEXT
 );
 CREATE TABLE IF NOT EXISTS afx_refresh_families (
   id TEXT PRIMARY KEY,
