@@ -101,7 +101,7 @@ test('invalid token fails closed with 401', async () => {
 test('authorization rejects a resource tenant that differs from SecurityContext tenant', async () => {
   const boundary = createSecurityBoundary();
   const securityContext = Object.freeze({
-    version: 'AFX-SECURITY-CONTEXT-001',
+    version: 'AFX-SECURITY-CONTEXT-002',
     userId: 'u1',
     tenantId: 'tenant-a',
     sessionId: 's1',
@@ -155,7 +155,7 @@ test('valid token + correct tenant + permission passes and yields immutable Secu
   );
   assert.equal(response.status, 200);
   assert.equal(authorizeCalls, 1);
-  assert.equal(response.securityContext.version, 'AFX-SECURITY-CONTEXT-001');
+  assert.equal(response.securityContext.version, 'AFX-SECURITY-CONTEXT-002');
   assert.equal(Object.isFrozen(response.securityContext), true);
   assert.equal(Object.isFrozen(response.securityContext.roles), true);
 });
