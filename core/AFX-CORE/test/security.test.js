@@ -123,3 +123,26 @@ test('organization branch scope is explicit and tenant-bound', () => {
   assert.equal(core.authorize(context, 'branch.read', 'tenant-a', 'seller-root', 'branch-a'), true);
   assert.equal(core.authorize(context, 'branch.read', 'tenant-a', 'seller-root', 'branch-b'), false);
 });
+
+
+test('disabled organization membership invalidates an existing organization-scoped session', () => {
+  const core = new AfxCore();
+  const user = core.createUser({ email: 'disabled-org@example.com', password: 'Correct Horse Battery Staple!' });
+  core.addMembership({ userId: user.id, tenantId: 'tenant-a' });
+  core.createOrganization({ id: 'seller-disabled', tenantId: 'tenant-a', kind: 'seller' });
+  const membership = core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-disabled', roles: ['seller-admin'] });
+  const tokens = core.authenticatePassword({ email: 'disabled-org@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-disabled' });
+  core.setOrganizationMembershipStatus({ membershipId: membership.id, tenantId: 'tenant-a', status: 'disabled' });
+  assert.throws(() => core.authenticateAccessToken(tokens.accessToken), /unauthorized/);
+});
+
+test('disabled organization invalidates all organization-scoped sessions', () => {
+  const core = new AfxCore();
+  const user = core.createUser({ email: 'disabled-seller@example.com', password: 'Correct Horse Battery Staple!' });
+  core.addMembership({ userId: user.id, tenantId: 'tenant-a' });
+  core.createOrganization({ id: 'seller-inactive', tenantId: 'tenant-a', kind: 'seller' });
+  core.addOrganizationMembership({ userId: user.id, tenantId: 'tenant-a', organizationId: 'seller-inactive', roles: ['seller-admin'] });
+  const tokens = core.authenticatePassword({ email: 'disabled-seller@example.com', password: 'Correct Horse Battery Staple!', tenantId: 'tenant-a', organizationId: 'seller-inactive' });
+  core.setOrganizationStatus({ id: 'seller-inactive', tenantId: 'tenant-a', status: 'disabled' });
+  assert.throws(() => core.authenticateAccessToken(tokens.accessToken), /unauthorized/);
+});
