@@ -57,6 +57,16 @@ export class PersistentAfxCore {
     return membership;
   }
 
+  async setOrganizationStatus({ id, tenantId, status }) {
+    await this.repository.updateOrganizationStatus({ id, tenantId, status });
+    await this.audit({ type: 'identity.organization.status_changed', organizationId: id, tenantId, status });
+  }
+
+  async setOrganizationMembershipStatus({ membershipId, tenantId, status }) {
+    await this.repository.updateOrganizationMembershipStatus({ membershipId, tenantId, status });
+    await this.audit({ type: 'identity.organization_membership.status_changed', membershipId, tenantId, status });
+  }
+
   async grantOrganizationBranch({ membershipId, tenantId, branchId }) {
     await this.repository.grantOrganizationBranch({ membershipId, tenantId, branchId });
     await this.audit({ type: 'identity.organization_branch.granted', membershipId, tenantId, branchId });
