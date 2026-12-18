@@ -20,6 +20,17 @@
 7. Fail closed on missing SecurityContext, unavailable authorization, stale policy, provider failure or malformed upstream responses.
 8. All endpoints are versioned, no-store for private seller data, request-ID traced, rate-limited and covered by exact-SHA tests.
 
+## 1.1 Current implementation blocker — seller organization scope
+
+The current AFX-CORE membership model is tenant-scoped and the current immutable SecurityContext does not contain a canonical seller-organization membership scope. Therefore, tenant-only product CRUD is **not safe** where multiple seller organizations can exist within one tenant.
+
+- Do not implement or expose seller product list/create/update/publish routes using tenantId alone.
+- Do not accept client-supplied sellerId or organizationId as an authorization source.
+- Establish authoritative Organization / SellerOrganization membership and scoped SecurityContext first.
+- Track prerequisite in GitHub Issue [#309](https://github.com/afaghx-afaghx/platform/issues/309).
+
+This is a blocking dependency for sections 2 and 8. The proposed API shapes remain design-only until Issue #309 is reviewed, implemented, migrated, and proven with cross-organization isolation tests.
+
 ## 2. Product workspace API proposal
 
 | Method and route | Purpose | Proposed permission | Owner |
