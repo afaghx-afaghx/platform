@@ -96,8 +96,8 @@ export function createCanonicalRuntime({
       },
       {
         authenticateAccessToken: token => runtimeCore.authenticateAccessToken(token),
-        authorizeAccess: (userId, tenantId, permission, resourceState) =>
-          runtimeCore.authorize({ userId, tenantId }, permission, resourceState?.tenantId ?? tenantId)
+        authorizeAccess: (userId, tenantId, permission, resourceState, securityContext) =>
+          runtimeCore.authorize(securityContext ?? { userId, tenantId }, permission, resourceState?.tenantId ?? tenantId, resourceState?.organizationId ?? null, resourceState?.branchId ?? null)
       },
       policy
     );
@@ -135,7 +135,8 @@ export function createCanonicalRuntime({
           const tokens = await runtimeCore.authenticatePassword({
             email: body.email,
             password: body.password,
-            tenantId: body.tenantId
+            tenantId: body.tenantId,
+            organizationId: body.organizationId ?? null
           });
           return sendJson(res, 200, { ...tokens, requestId }, common);
         } catch (error) {
