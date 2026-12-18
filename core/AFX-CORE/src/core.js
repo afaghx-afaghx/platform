@@ -33,7 +33,7 @@ export class AfxCore {
   }
 
   createOrganization({ id = `org_${randomToken()}`, tenantId, parentOrganizationId = null, kind = 'seller', legalEntityRef = null }) {
-    if (!tenantId || !['seller','branch'].includes(kind)) throw new Error('invalid_organization');
+    if (typeof tenantId !== 'string' || !tenantId || !['seller','branch'].includes(kind) || (legalEntityRef !== null && typeof legalEntityRef !== 'string')) throw new Error('invalid_organization');
     if (kind === 'seller' && parentOrganizationId !== null) throw new Error('invalid_organization_hierarchy');
     if (kind === 'branch') {
       const parent = this.organizations.get(parentOrganizationId);
@@ -47,9 +47,10 @@ export class AfxCore {
   }
 
   addOrganizationMembership({ userId, tenantId, organizationId, roles = [] }) {
+    if (!Array.isArray(roles) || roles.some(role => typeof role !== 'string' || !role)) throw new Error('invalid_organization_membership');
     const tenantMembership = this.memberships.get(`${userId}:${tenantId}`);
     const organization = this.organizations.get(organizationId);
-    if (!tenantMembership || tenantMembership.status !== 'active' || !organization || organization.tenantId !== tenantId || organization.status !== 'active') throw new Error('organization_membership_denied');
+    if (!tenantMembership || tenantMembership.status !== 'active' || !organization || organization.tenantId !== tenantId || organization.kind !== 'seller' || organization.status !== 'active') throw new Error('organization_membership_denied');
     const key = `${userId}:${organizationId}`;
     if (this.organizationMemberships.has(key)) throw new Error('organization_membership_exists');
     const membership = { id: `omem_${randomToken()}`, userId, tenantId, organizationId, roles: [...new Set(roles)], status: 'active' };
