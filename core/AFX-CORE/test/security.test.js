@@ -101,6 +101,8 @@ test('organization scope isolates two seller organizations inside one tenant', (
   const context = core.authenticateAccessToken(tokens.accessToken);
   assert.equal(context.organizationId, 'seller-a');
   assert.equal(context.organizationMembershipId, memberA.id);
+  assert.deepEqual(context.roles, ['seller-admin']);
+  assert.deepEqual(context.tenantRoles, []);
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-a', 'seller-a'), true);
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-a', 'seller-b'), false);
   assert.equal(core.authorize(context, 'seller.product.write', 'tenant-b', 'seller-a'), false);
