@@ -90,10 +90,10 @@ test('v1.1 styles include responsive promotion and copilot layouts', async () =>
 test('seller v1.1 API proposal defines product promotion, click attribution and AI contracts without claiming live endpoints', async () => {
   const contract = await readFile(new URL('../../../docs/contracts/AFAGHX-SELLER-DASHBOARD-API-v1.1-DRAFT.md', import.meta.url), 'utf8');
   assert.match(contract, /Proposal only — not implemented, not an active API/);
-  assert.match(contract, /POST `\/v1\/seller\/products\/\{productId\}\/promotion\/quote`/);
-  assert.match(contract, /POST `\/v1\/seller\/products\/\{productId\}\/promotion\/purchase`/);
-  assert.match(contract, /POST `\/v1\/marketing\/events`/);
-  assert.match(contract, /POST `\/v1\/ai\/requests`/);
+  assert.match(contract, /POST \/v1\/seller\/products\/\\{productId\\}\/promotion\/quote/);
+  assert.match(contract, /POST \/v1\/seller\/products\/\\{productId\\}\/promotion\/purchase/);
+  assert.match(contract, /POST \/v1\/marketing\/events/);
+  assert.match(contract, /POST \/v1\/ai\/requests/);
   assert.match(contract, /impressionId/);
   assert.match(contract, /idempotency key/);
   assert.match(contract, /client-supplied/);
