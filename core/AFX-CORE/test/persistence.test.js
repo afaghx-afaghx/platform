@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import { randomUUID } from 'node:crypto';
 import { PostgresAfxCoreRepository } from '../src/repository.js';
 import { PersistentAfxCore } from '../src/persistent-core.js';
 
@@ -115,5 +116,61 @@ test('persistent disabled organization membership invalidates existing scoped ac
     await assert.rejects(() => core.authenticateAccessToken(tokens.accessToken), /unauthorized/);
   } finally {
     await pool.end();
+  }
+});
+
+
+test('tenant-only PostgreSQL schema upgrades idempotently and preserves existing memberships and sessions', { skip: !databaseUrl }, async () => {
+  const adminPool = new Pool({ connectionString: databaseUrl, max: 4 });
+  const schema = `afx_upgrade_${randomUUID().replaceAll('-', '')}`;
+  try {
+    await adminPool.query(`CREATE SCHEMA ${schema}`);
+    const pool = new Pool({ connectionString: databaseUrl, options: `-c search_path=${schema}`, max: 4 });
+    try {
+      await pool.query(`
+        CREATE TABLE afx_users (
+          id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
+          status TEXT NOT NULL CHECK (status IN ('active','disabled')),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+        CREATE TABLE afx_memberships (
+          user_id TEXT NOT NULL REFERENCES afx_users(id), tenant_id TEXT NOT NULL,
+          roles JSONB NOT NULL DEFAULT '[]'::jsonb,
+          status TEXT NOT NULL CHECK (status IN ('active','disabled')),
+          PRIMARY KEY(user_id,tenant_id)
+        );
+        CREATE TABLE afx_sessions (
+          id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES afx_users(id),
+          tenant_id TEXT NOT NULL, family_id TEXT NOT NULL, access_digest TEXT NOT NULL UNIQUE,
+          access_expires_at TIMESTAMPTZ NOT NULL, revoked BOOLEAN NOT NULL DEFAULT false
+        );
+        INSERT INTO afx_users(id,email,password_hash,status) VALUES('legacy-user','legacy@example.com','legacy-hash','active');
+        INSERT INTO afx_memberships(user_id,tenant_id,roles,status) VALUES('legacy-user','legacy-tenant','["legacy-role"]'::jsonb,'active');
+        INSERT INTO afx_sessions(id,user_id,tenant_id,family_id,access_digest,access_expires_at,revoked)
+          VALUES('legacy-session','legacy-user','legacy-tenant','legacy-family','legacy-digest',now() + interval '5 minutes',false);
+      `);
+      const core = new PersistentAfxCore({ repository: new PostgresAfxCoreRepository(pool) });
+      await core.migrate();
+      await core.migrate();
+      const membership = await pool.query('SELECT roles,status FROM afx_memberships WHERE user_id=$1 AND tenant_id=$2', ['legacy-user','legacy-tenant']);
+      assert.equal(membership.rowCount, 1);
+      assert.deepEqual(membership.rows[0].roles, ['legacy-role']);
+      const session = await pool.query('SELECT organization_id,organization_membership_id FROM afx_sessions WHERE id=$1', ['legacy-session']);
+      assert.equal(session.rowCount, 1);
+      assert.equal(session.rows[0].organization_id, null);
+      assert.equal(session.rows[0].organization_membership_id, null);
+      const columns = await pool.query(
+        "SELECT column_name FROM information_schema.columns WHERE table_schema=$1 AND table_name='afx_sessions'",
+        [schema]
+      );
+      const names = columns.rows.map(x => x.column_name);
+      assert.equal(names.includes('organization_id'), true);
+      assert.equal(names.includes('organization_membership_id'), true);
+    } finally {
+      await pool.end();
+    }
+  } finally {
+    await adminPool.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await adminPool.end();
   }
 });
