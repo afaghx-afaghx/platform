@@ -176,10 +176,16 @@ export class AfxCore {
 
   authorize(context, permission, resourceTenantId, resourceOrganizationId = null, resourceBranchId = null) {
     if (!context?.userId || !context?.tenantId || context.tenantId !== resourceTenantId) return false;
-    if (resourceOrganizationId !== null && context.organizationId !== resourceOrganizationId) return false;
+    const tenantMembership = this.memberships.get(`${context.userId}:${context.tenantId}`);
+    if (!tenantMembership || tenantMembership.status !== 'active') return false;
+    let roles = tenantMembership.roles;
+    if (resourceOrganizationId !== null) {
+      if (context.organizationId !== resourceOrganizationId || !context.organizationMembershipId) return false;
+      const organizationMembership = this.organizationMemberships.get(`${context.userId}:${resourceOrganizationId}`);
+      if (!organizationMembership || organizationMembership.status !== 'active' || organizationMembership.id !== context.organizationMembershipId || organizationMembership.tenantId !== context.tenantId) return false;
+      roles = organizationMembership.roles;
+    }
     if (resourceBranchId !== null && !context.branchIds?.includes(resourceBranchId)) return false;
-    const membership = this.memberships.get(`${context.userId}:${context.tenantId}`);
-    if (!membership || membership.status !== 'active') return false;
-    return membership.roles.some(role => this.permissions.get(role)?.has(permission));
+    return roles.some(role => this.permissions.get(role)?.has(permission));
   }
 }
