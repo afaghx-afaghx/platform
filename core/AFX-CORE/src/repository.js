@@ -4,6 +4,12 @@ export class AfxCoreRepository {
   async findUserById() { throw new Error('not_implemented'); }
   async createMembership() { throw new Error('not_implemented'); }
   async findMembership() { throw new Error('not_implemented'); }
+  async createOrganization() { throw new Error('not_implemented'); }
+  async findOrganization() { throw new Error('not_implemented'); }
+  async createOrganizationMembership() { throw new Error('not_implemented'); }
+  async findOrganizationMembership() { throw new Error('not_implemented'); }
+  async grantOrganizationBranch() { throw new Error('not_implemented'); }
+  async listOrganizationBranchIds() { throw new Error('not_implemented'); }
   async grantRolePermission() { throw new Error('not_implemented'); }
   async hasRolePermission() { throw new Error('not_implemented'); }
   async createSession() { throw new Error('not_implemented'); }
