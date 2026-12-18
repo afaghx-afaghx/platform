@@ -7,7 +7,7 @@ const html = await readFile(new URL('index.html', root), 'utf8');
 const js = await readFile(new URL('seller.js', root), 'utf8');
 const css = await readFile(new URL('seller.css', root), 'utf8');
 
-test('seller portal has the canonical hostname and independent app identity', () => {
+test('seller portal has the canonical hostname and independent app identity', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   assert.match(readme, /seller\.afaghx\.com/);
   assert.match(readme, /experience\/seller/);

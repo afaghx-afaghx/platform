@@ -12,14 +12,14 @@ A standalone seller workspace for managing a seller's commercial presence and au
 
 ## Local development
 
-This first release is a static, dependency-free experience shell:
+This first release is a Persian-first, RTL static experience shell with no runtime package dependencies:
 
 ```bash
 cd experience/seller
 npm test
 ```
 
-Serve `public/` with any static HTTP server for visual review.
+Serve `public/` with any static HTTP server for visual review. English LTR localization is a planned follow-up and is not represented as complete in this foundation.
 
 ## Deployment
 
@@ -46,7 +46,7 @@ DNS/TLS still require the hosting provider's assigned target and domain verifica
 ## Scope of this foundation
 
 - Seller workspace shell and responsive navigation.
-- Persian RTL and English LTR presentation.
+- Persian RTL presentation; English LTR localization remains pending.
 - Nine-group navigation map; groups without an approved module contract remain visibly unavailable.
 - Group 2 navigation with the 13 approved submenu labels.
 - Context connectivity indicator only; no seller identity or operational data claims.

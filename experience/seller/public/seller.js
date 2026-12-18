@@ -82,15 +82,4 @@ document.querySelectorAll('.nav-link.unavailable').forEach((link) => {
   link.addEventListener('click', (event) => event.preventDefault());
 });
 
-byId('language-toggle')?.addEventListener('click', () => {
-  const english = document.documentElement.lang === 'en';
-  document.documentElement.lang = english ? 'fa' : 'en';
-  document.documentElement.dir = english ? 'rtl' : 'ltr';
-  byId('language-toggle').textContent = english ? 'EN' : 'FA';
-  byId('page-title').textContent = english ? 'Seller workspace' : 'میزکار فروشنده';
-  byId('page-description').textContent = english
-    ? 'Daily control center for your store. Operational data remains hidden until seller permissions and APIs are verified.'
-    : 'مرکز کنترل روزانه فروشگاه؛ وضعیت عملیات و کارهای نیازمند اقدام در یک نگاه.';
-});
-
 verifyPlatformContext();
