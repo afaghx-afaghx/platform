@@ -116,6 +116,8 @@ test('canonical runtime Gateway -> PersistentAfxCore -> PostgreSQL enforces auth
     assert.equal(sellerContext.status, 200);
     assert.equal(sellerContext.body.organizationId, sellerA);
     assert.equal(sellerContext.body.organizationMembershipId, sellerMembership.id);
+    assert.deepEqual(sellerContext.body.roles, ['seller-admin']);
+    assert.deepEqual(sellerContext.body.tenantRoles, ['agent-admin']);
     assert.deepEqual(sellerContext.body.branchIds, [sellerBranch]);
     const organizationHeaderSpoof = await request(base, '/v1/auth/context', {
       token:sellerLogin.body.accessToken,
