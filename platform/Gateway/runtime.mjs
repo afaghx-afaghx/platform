@@ -140,7 +140,7 @@ export function createCanonicalRuntime({
           });
           return sendJson(res, 200, { ...tokens, requestId }, common);
         } catch (error) {
-          const status = error.message === 'tenant_access_denied' ? 403 : 401;
+          const status = ['tenant_access_denied','organization_access_denied'].includes(error.message) ? 403 : 401;
           return sendJson(res, status, { error: status === 403 ? 'tenant_access_denied' : 'invalid_credentials', requestId }, common);
         }
       }
