@@ -75,7 +75,7 @@ test('AI copilot is globally reachable but generation remains disabled until a s
   assert.match(html, /تولید محتوا پس از اتصال سرویس فعال می‌شود/);
   assert.match(html, /خروجی هوش مصنوعی در این نسخه تولید نمی‌شود/);
   assert.match(v11js, /data-ai-prompt/);
-  assert.doesNotMatch(js, /fetch\s*\(/);
+  assert.doesNotMatch(v11js, /fetch\s*\(/);
   assert.doesNotMatch(js, /localStorage|sessionStorage/);
 });
 
