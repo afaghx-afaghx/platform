@@ -97,3 +97,23 @@ test('persistent organization memberships isolate sellers and explicit branch sc
     await pool.end();
   }
 });
+
+
+test('persistent disabled organization membership invalidates existing scoped access tokens', { skip: !databaseUrl }, async () => {
+  const pool = new Pool({ connectionString: databaseUrl, max: 10 });
+  try {
+    const core = await createTestCore(pool);
+    const suffix = Date.now();
+    const email = `org-disable-${suffix}@example.com`;
+    const user = await core.createUser({ email, password: 'Correct Horse Battery Staple!' });
+    await core.addMembership({ userId: user.id, tenantId: 'org-tenant-disabled', roles: [] });
+    const organizationId = `seller-disabled-${suffix}`;
+    await core.createOrganization({ id: organizationId, tenantId: 'org-tenant-disabled', kind: 'seller' });
+    const membership = await core.addOrganizationMembership({ userId: user.id, tenantId: 'org-tenant-disabled', organizationId, roles: ['seller-admin'] });
+    const tokens = await core.authenticatePassword({ email, password: 'Correct Horse Battery Staple!', tenantId: 'org-tenant-disabled', organizationId });
+    await core.setOrganizationMembershipStatus({ membershipId: membership.id, tenantId: 'org-tenant-disabled', status: 'disabled' });
+    await assert.rejects(() => core.authenticateAccessToken(tokens.accessToken), /unauthorized/);
+  } finally {
+    await pool.end();
+  }
+});
