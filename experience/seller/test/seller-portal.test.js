@@ -85,3 +85,33 @@ test('v1.1 styles include responsive promotion and copilot layouts', async () =>
   assert.match(v11Css, /\.ai-global-button/);
   assert.match(v11Css, /@media\(max-width:560px\)/);
 });
+
+
+test('seller v1.1 API proposal defines product promotion, click attribution and AI contracts without claiming live endpoints', async () => {
+  const contract = await readFile(new URL('../../../docs/contracts/AFAGHX-SELLER-DASHBOARD-API-v1.1-DRAFT.md', import.meta.url), 'utf8');
+  assert.match(contract, /Proposal only — not implemented, not an active API/);
+  assert.match(contract, /POST `\/v1\/seller\/products\/\{productId\}\/promotion\/quote`/);
+  assert.match(contract, /POST `\/v1\/seller\/products\/\{productId\}\/promotion\/purchase`/);
+  assert.match(contract, /POST `\/v1\/marketing\/events`/);
+  assert.match(contract, /POST `\/v1\/ai\/requests`/);
+  assert.match(contract, /impressionId/);
+  assert.match(contract, /idempotency key/);
+  assert.match(contract, /client-supplied/);
+  assert.match(contract, /tenant\/seller IDs/);
+});
+
+test('seller v1.1 promotion tiers are explicitly distinct from review scores and purchases require a quote', async () => {
+  const contract = await readFile(new URL('../../../docs/contracts/AFAGHX-SELLER-DASHBOARD-API-v1.1-DRAFT.md', import.meta.url), 'utf8');
+  assert.match(contract, /paid promotion tier/);
+  assert.match(contract, /not product quality, seller reputation or customer review score/);
+  assert.match(contract, /Purchase command references the quote ID/);
+  assert.match(contract, /No UI star click is a purchase or activation command/);
+});
+
+test('AI Copilot capabilities cover all nine groups and preserve human approval boundaries', async () => {
+  const contract = await readFile(new URL('../../../docs/contracts/AFAGHX-SELLER-DASHBOARD-API-v1.1-DRAFT.md', import.meta.url), 'utf8');
+  for (let group = 1; group <= 9; group++) assert.match(contract, new RegExp('^\\| ' + group + '\\.', 'm'));
+  assert.match(contract, /AI permission alone never grants access to business data/);
+  assert.match(contract, /publishing, changing product data, changing price, sending messages/);
+  assert.match(contract, /explicit human confirmation/);
+});
