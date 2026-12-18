@@ -58,6 +58,22 @@ export class AfxCore {
     return membership;
   }
 
+  setOrganizationStatus({ id, tenantId, status }) {
+    if (!['active','disabled'].includes(status)) throw new Error('invalid_organization_status');
+    const organization = this.organizations.get(id);
+    if (!organization || organization.tenantId !== tenantId) throw new Error('organization_not_found');
+    organization.status = status;
+    this.audit({ type: 'identity.organization.status_changed', organizationId: id, tenantId, status });
+  }
+
+  setOrganizationMembershipStatus({ membershipId, tenantId, status }) {
+    if (!['active','disabled'].includes(status)) throw new Error('invalid_organization_membership_status');
+    const membership = [...this.organizationMemberships.values()].find(x => x.id === membershipId && x.tenantId === tenantId);
+    if (!membership) throw new Error('organization_membership_not_found');
+    membership.status = status;
+    this.audit({ type: 'identity.organization_membership.status_changed', membershipId, tenantId, status });
+  }
+
   grantOrganizationBranch({ membershipId, tenantId, branchId }) {
     const membership = [...this.organizationMemberships.values()].find(x => x.id === membershipId && x.tenantId === tenantId && x.status === 'active');
     const branch = this.organizations.get(branchId);
